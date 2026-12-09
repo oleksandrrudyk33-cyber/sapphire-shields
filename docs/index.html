@@ -9,7 +9,23 @@
 :root{--bg:#060a14;--panel:#0c1322;--line:#1c2b4a;--fg:#cfd8ea;--dim:#6b7a99;--blue:#5aa0ff;--gold:#e8c35a;--red:#ff5a5a;--green:#5fd18a;--cyan:#5ad1e0}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-#app{display:flex;flex-direction:column;height:100%;max-width:940px;margin:0 auto}
+#layout{display:flex;height:100%;max-width:1240px;margin:0 auto}
+#app{display:flex;flex-direction:column;flex:1;min-width:0;height:100%}
+#hero{flex:none;width:290px;height:100%;overflow-y:auto;background:#070d1b;border-left:1px solid var(--line);padding:14px 14px 18px;display:flex;flex-direction:column;align-items:center}
+#hero h3{margin:0 0 6px;font-size:12px;letter-spacing:.18em;color:var(--blue);text-transform:uppercase}
+#hero-art{width:100%;max-width:250px;border:1px solid #1c2b4a;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,#13244a 0%,#0a1226 62%,#070d1b 100%)}
+#hero-art svg{display:block;width:100%;height:auto}
+#hero-art.flash{animation:heroFlash 1s ease-out}
+@keyframes heroFlash{0%{box-shadow:0 0 0 0 #ecc477;filter:brightness(1.8)}40%{box-shadow:0 0 26px 4px #ecc47788;filter:brightness(1.3)}100%{box-shadow:none;filter:none}}
+#hero-cap{width:100%;margin-top:10px;font-size:13px}
+#hero-cap .hname{font-weight:bold;color:#e5efff;margin-bottom:6px}
+#hero-cap .gi{display:grid;grid-template-columns:1fr;border-left:3px solid #4a5775;padding:3px 0 3px 8px;margin:5px 0;background:#0a1226;border-radius:0 5px 5px 0}
+#hero-cap .gl{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+#hero-cap .gq{font-size:12px}
+#hero-cap .t1{border-color:#7e8aa6}.t1 .gq{color:#9aa6c0}.t2{border-color:#5fd18a}.t2 .gq{color:#5fd18a}.t3{border-color:#5aa0ff}.t3 .gq{color:#7db4ff}.t4{border-color:#ecc477}.t4 .gq{color:#ecc477}
+#hero-cap .relics{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}#hero-cap .chip{border:1px solid #43618d;border-radius:99px;padding:1px 8px;font-size:11px;color:#c2d9fa;background:#0d1a36}
+#hero-cap .hstat{margin-top:6px;font-size:12px}
+@media(max-width:860px){#layout{flex-direction:column}#app{height:auto;flex:1 1 0;min-height:0}#hero{order:-1;width:auto;height:auto;max-height:34vh;flex:none;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;border-left:0;border-bottom:1px solid var(--line);padding:6px 12px}#hero h3{display:none}#hero-art{width:96px;flex:none}#hero-cap{flex:1;min-width:180px;margin:0;font-size:12px}#hero-cap .gi{margin:2px 0}}
 #out{flex:1;overflow-y:auto;padding:16px 16px 8px}
 .ln{margin:2px 0;white-space:pre-wrap;word-wrap:break-word}
 .box{border:1px solid var(--blue);border-radius:6px;padding:12px 16px;margin:12px 0;background:#0a1226}
@@ -43,7 +59,7 @@ textarea{height:90px;margin:6px 0}
 </style>
 </head>
 <body>
-<div id="app"><div id="out"></div><div id="panel"></div></div>
+<div id="layout"><div id="app"><div id="out"></div><div id="panel"></div></div><aside id="hero" aria-label="Образ героя"><h3>Образ героя</h3><div id="hero-art"></div><div id="hero-cap"></div></aside></div>
 <script>
 "use strict";
 // ============================ UI ============================
@@ -181,7 +197,7 @@ function statusHtml(p){
   const hc=p.hp>maxHp(p)*.6?'':p.hp>maxHp(p)*.33?'y':'r', dc=p.doubt<4?'':p.doubt<7?'y':'r';
   return '<b>'+esc(p.name)+'</b> <span class="dim">· рівень '+p.level+'</span>  Здоров\'я '+bar(p.hp,maxHp(p),14,hc)+'  Віра '+bar(p.faithPool,maxFaith(p),10,'f')+'  Сумнів '+bar(p.doubt,10,10,dc);
 }
-const showStatus=p=>line(statusHtml(p));
+const showStatus=p=>{line(statusHtml(p));renderHero(p)};
 function showSheet(p){
   const eff={strength:`шкода меча +${Math.floor(stat(p,'strength')/2)}`,agility:`уворот: ворогам −${dodge(p)} до влучання`,intuition:`крит болтера від ${critThreshold(p,'bolter')} на d20`,endurance:`макс. здоров'я ${maxHp(p)}`,skill:`+${stat(p,'skill')} до влучання`,faith:`запас Віри ${maxFaith(p)}`};
   line('<span class="bold blue">Брат-лицар '+esc(p.name)+' · рівень '+p.level+'</span>');
@@ -194,6 +210,107 @@ function showSheet(p){
   for(const sl in SLOT_LABELS){const g=GEAR[p.gear[sl]];line('<b>'+SLOT_LABELS[sl]+':</b> '+esc(g.name)+' ('+esc(describeBonus(g.bonus))+')')}
   line('<b>Припаси:</b> '+Object.keys(p.inv).map(k=>ITEM_NAMES[k]+': '+p.inv[k]).join(', '));
   if(p.relics.length)line('<b>Реліквії:</b> '+p.relics.map(r=>esc(RELICS[r].name)+' ('+RELICS[r].desc+')').join('; '));
+}
+
+// ============================ ОБРАЗ ГЕРОЯ ============================
+// Статична панель: SVG-фігура лицаря перемальовується під спорядження та його якість.
+const TIER_NAMES=['Серійна','Покращена','Елітна','Реліквійна'];
+const tierOf=key=>parseInt(String(key).split('_')[1],10)||1;
+const ARMOR_PAL=[{base:'#27529e',lite:'#3f74cf',trim:'#7e93b5'},{base:'#2b63c4',lite:'#4a8af0',trim:'#d3e2fa'},{base:'#2f6ee0',lite:'#5b9bff',trim:'#ecc477'},{base:'#3b7bff',lite:'#8ab8ff',trim:'#ffd76a'}];
+function heroSvg(p){
+  const A=tierOf(p.gear.armor),B=tierOf(p.gear.bolter),S=tierOf(p.gear.blade),c=ARMOR_PAL[A-1];
+  const hpr=p.hp/maxHp(p),dbt=p.doubt,has=k=>p.relics.includes(k);
+  const eye=dbt>=7?'#ff5a5a':A===4?'#ffe08a':'#8fe0ff';
+  const edge=['#a9b3c6','#dfe6f2','#ffffff','#9fe8ff'][S-1],blen=62+18*S;
+  const hand=has('iron_gauntlet')?'#e0b94f':c.lite,aura=dbt>=7?'#ff3b3b':c.trim;
+  let s=`<svg viewBox="0 0 240 380" role="img" aria-label="Образ героя" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.lite}"/><stop offset="1" stop-color="${c.base}"/></linearGradient>
+   <radialGradient id="gAura"><stop offset="0" stop-color="${aura}" stop-opacity=".38"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient>
+   <filter id="gGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>`;
+  if(A>=3||dbt>=7)s+=`<circle cx="120" cy="190" r="${A===4?160:135}" fill="url(#gAura)"/>`;
+  s+=`<ellipse cx="120" cy="356" rx="${70+6*A}" ry="9" fill="#000" opacity=".4"/>`;
+  // меч за спиною
+  s+=`<g ${S===4?'filter="url(#gGlow)"':''}>
+   <polygon points="170,150 178,150 178,${150-blen+9} 174,${150-blen} 170,${150-blen+9}" fill="${edge}" stroke="#6b7690" stroke-width=".8"/>
+   ${S>=3?`<line x1="174" y1="${150-blen+14}" x2="174" y2="146" stroke="#ecc477" stroke-width="1.6"/>`:''}
+  </g>
+  <rect x="159" y="148" width="30" height="6" rx="2" fill="${S>=3?'#ecc477':'#7a869f'}"/>
+  <rect x="172" y="154" width="4" height="18" fill="#2a3556"/><circle cx="174" cy="175" r="4" fill="${S>=3?'#ecc477':'#7a869f'}"/>`;
+  // плащ
+  if(A>=3)s+=`<path d="M84 98 Q58 220 66 326 L174 326 Q182 220 156 98 Z" fill="${A===4?'#18336e':'#142a5c'}" stroke="${c.trim}" stroke-width="${A===4?2.5:1.2}" opacity=".96"/>`;
+  // ноги
+  s+=`<rect x="90" y="232" width="26" height="94" rx="7" fill="url(#gA)"/><rect x="124" y="232" width="26" height="94" rx="7" fill="url(#gA)"/>
+  <rect x="85" y="322" width="36" height="24" rx="7" fill="${c.base}" stroke="#101a36"/><rect x="119" y="322" width="36" height="24" rx="7" fill="${c.base}" stroke="#101a36"/>`;
+  if(A>=2)s+=`<ellipse cx="103" cy="272" rx="15" ry="11" fill="${c.trim}" stroke="${c.base}" stroke-width="2"/><ellipse cx="137" cy="272" rx="15" ry="11" fill="${c.trim}" stroke="${c.base}" stroke-width="2"/>`;
+  else s+=`<path d="M92 270h22M126 270h22" stroke="#101a36" stroke-width="2"/>`;
+  // торс
+  s+=`<polygon points="86,92 154,92 162,170 148,202 92,202 78,170" fill="url(#gA)" stroke="#101a36" stroke-width="1.5"/>
+  <rect x="94" y="200" width="52" height="38" rx="6" fill="url(#gA)" stroke="#101a36"/>
+  <rect x="90" y="226" width="60" height="9" rx="3" fill="${c.trim}"/>`;
+  if(A>=2)s+=`<path d="M90 100 L120 120 L150 100" stroke="${c.trim}" stroke-width="3" fill="none"/>`;
+  if(A>=3)s+=`<path d="M84 160 L120 176 L156 160" stroke="${c.trim}" stroke-width="2.4" fill="none"/>`;
+  if(A===4)s+=`<circle cx="120" cy="140" r="26" fill="none" stroke="${c.trim}" stroke-width="2" opacity=".8"/>`;
+  s+=`<polygon points="120,114 133,131 120,154 107,131" fill="${A>=3?c.trim:'#5aa0ff'}" stroke="${A>=3?c.base:'#c2d9fa'}" stroke-width="1.6"/><polygon points="120,122 127,131 120,144 113,131" fill="#0e1b3d" opacity=".55"/>`;
+  if(has('saint_plate'))s+=`<path d="M96 204 L120 220 L144 204 L144 214 L120 232 L96 214 Z" fill="#ecc477" stroke="#8a6a20" stroke-width="1.2" opacity=".95"/>`;
+  // руки
+  s+=`<path d="M78 108 L62 158 L100 182" stroke="${c.base}" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 108 L62 158 L100 182" stroke="${c.lite}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
+  <path d="M162 108 L178 158 L142 174" stroke="${c.base}" stroke-width="17" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 108 L178 158 L142 174" stroke="${c.lite}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>`;
+  // болтер
+  const bx=176+10*B;
+  s+=`<g transform="rotate(-12 120 178)">
+   <rect x="48" y="171" width="38" height="15" rx="3" fill="#1a2238" stroke="#46557a"/>
+   <rect x="86" y="169" width="60" height="19" rx="3" fill="#2a3556" stroke="${B>=3?'#ecc477':'#5d6f98'}" stroke-width="${B>=3?1.8:1}"/>
+   <rect x="108" y="188" width="14" height="22" rx="2" fill="#1a2238" stroke="#46557a"/>
+   <rect x="146" y="173" width="${30+10*B}" height="8" rx="2" fill="#38456a"/><rect x="${bx}" y="171" width="6" height="12" rx="1" fill="#5d6f98"/>
+   ${B>=2?`<rect x="100" y="161" width="26" height="8" rx="2" fill="#0e1528" stroke="${c.trim}"/><circle cx="126" cy="165" r="3" fill="${eye}"/>`:''}
+   ${B>=3?`<rect x="92" y="173" width="3" height="11" fill="#ecc477"/><rect x="99" y="173" width="3" height="11" fill="#ecc477"/><rect x="106" y="173" width="3" height="11" fill="#ecc477"/>`:''}
+   ${B===4?`<circle cx="${bx+9}" cy="177" r="5" fill="#8fe0ff" filter="url(#gGlow)"/><rect x="88" y="176" width="56" height="3" fill="#8fe0ff" opacity=".8"/>`:''}
+  </g>
+  <circle cx="100" cy="182" r="9.5" fill="${hand}" stroke="#101a36"/><circle cx="142" cy="173" r="9.5" fill="${hand}" stroke="#101a36"/>`;
+  // наплічники
+  for(const cx of [72,168]){const rx=18+4*A,ry=13+3*A;
+    s+=`<ellipse cx="${cx}" cy="104" rx="${rx}" ry="${ry}" fill="url(#gA)" stroke="${A>=2?c.trim:'#101a36'}" stroke-width="2"/>`;
+    if(A>=3)s+=`<polygon points="${cx-7},${104-ry+2} ${cx},${104-ry-13} ${cx+7},${104-ry+2}" fill="${c.trim}" stroke="${c.base}"/>`;
+    if(A===4)s+=`<ellipse cx="${cx}" cy="104" rx="${rx-5}" ry="${ry-4}" fill="none" stroke="${c.trim}" stroke-width="2.5" opacity=".75"/>`;}
+  // шолом
+  s+=`<rect x="107" y="84" width="26" height="16" fill="${c.base}"/>
+  <circle cx="120" cy="62" r="27" fill="url(#gA)" stroke="#101a36" stroke-width="1.5"/>`;
+  if(A>=2)s+=`<path d="M94 52 Q120 36 146 52" stroke="${c.trim}" stroke-width="2.4" fill="none"/>`;
+  if(A>=3)s+=`<path d="M113 40 Q120 ${A===4?4:14} 127 40 L124 54 L116 54 Z" fill="${c.trim}" stroke="${c.base}"/>`;
+  if(A===4)s+=`<ellipse cx="120" cy="26" rx="30" ry="7" fill="none" stroke="${c.trim}" stroke-width="3" filter="url(#gGlow)" opacity=".9"/>`;
+  s+=`<rect x="99" y="56" width="42" height="12" rx="5" fill="#070b16"/>
+  <rect x="104" y="59" width="13" height="5" rx="2" fill="${eye}" filter="url(#gGlow)"/><rect x="123" y="59" width="13" height="5" rx="2" fill="${eye}" filter="url(#gGlow)"/>
+  <path d="M111 72v10M129 72v10" stroke="#101a36" stroke-width="1.6" opacity=".7"/>`;
+  if(has('prophet_eye'))s+=`<circle cx="145" cy="52" r="6" fill="#ffcf5a" stroke="#7a5a10" stroke-width="1.5"/><circle cx="143" cy="50" r="1.8" fill="#fff"/>`;
+  // реліквії на поясі
+  if(has('commander_seal'))s+=`<path d="M146 235 L142 264 M151 235 L155 264" stroke="#b02a2a" stroke-width="3"/><circle cx="148.5" cy="268" r="7.5" fill="#c23030" stroke="#ecc477" stroke-width="1.5"/><path d="M148.5 263v10M143.5 268h10" stroke="#ecc477" stroke-width="1.5"/>`;
+  if(has('litany_scroll'))s+=`<g transform="rotate(8 93 253)"><rect x="86" y="238" width="14" height="32" rx="3" fill="#e8dcb5" stroke="#8a7440"/><path d="M89 246h8M89 252h8M89 258h8" stroke="#8a7440" stroke-width="1"/></g>`;
+  // рани та сумнів
+  if(hpr<.6)s+=`<path d="M100 120 l14 10 M132 142 l-12 12 M108 176 l10 8 M142 114 l-8 10" stroke="#e8eefc" stroke-width="1.6" opacity=".6"/>`;
+  if(hpr<.33)s+=`<path d="M114 172 q-3 16 2 26 M134 122 q5 12 0 24" stroke="#c22" stroke-width="3.2" fill="none" opacity=".85"/><circle cx="116" cy="198" r="3.5" fill="#c22" opacity=".85"/>`;
+  if(dbt>=4)s+=`<path d="M104 78 l-7 11 M136 78 l7 12 M96 62 l-6 -6" stroke="#ff4a4a" stroke-width="1.6" opacity="${dbt>=7?.9:.55}"/>`;
+  if(dbt>=7)s+=`<path d="M100 130 l16 14 -6 18 M144 128 l-14 18 8 14" stroke="#ff4a4a" stroke-width="1.8" fill="none" opacity=".75"/>`;
+  return s+'</svg>';
+}
+function heroCaption(p){
+  const rows=['armor','bolter','blade'].map(sl=>{const k=p.gear[sl],t=tierOf(k);
+    return `<div class="gi t${t}"><span class="gl">${SLOT_LABELS[sl]}</span><b>${esc(GEAR[k].name)}</b><span class="gq">${'★'.repeat(t)}${'☆'.repeat(4-t)} ${TIER_NAMES[t-1]}</span></div>`}).join('');
+  const rel=p.relics.length?'<div class="relics">'+p.relics.map(r=>`<span class="chip" title="${esc(RELICS[r].desc)}">${esc(RELICS[r].name)}</span>`).join('')+'</div>':'';
+  return `<div class="hname">${esc(p.name)}<span class="dim"> · рівень ${p.level}</span></div>${rows}${rel}<div class="hstat dim">Броня ${armor(p)} · блок зон ${blocksBase(p)}</div>`;
+}
+let heroKey='',heroGear='';
+function renderHero(p){
+  const art=document.getElementById('hero-art'),cap=document.getElementById('hero-cap');if(!art)return;
+  const empty=!p;if(empty)p=newChar('Обери героя',{strength:3,agility:3,intuition:3,endurance:3,skill:3,faith:3});
+  const gearKey=Object.values(p.gear).join('|')+'/'+p.relics.join(',');
+  const key=gearKey+'/'+p.level+'/'+Math.ceil(p.hp/maxHp(p)*3)+'/'+(p.doubt>=7?2:p.doubt>=4?1:0)+'/'+empty;
+  if(key===heroKey)return;heroKey=key;
+  art.innerHTML=heroSvg(p);
+  cap.innerHTML=empty?'<div class="hname dim">Образ героя з\'явиться після посвяти</div>':heroCaption(p);
+  if(heroGear&&heroGear!==gearKey){art.classList.remove('flash');void art.offsetWidth;art.classList.add('flash')}
+  heroGear=gearKey;
 }
 
 // ============================ ПРОКАЧКА ============================
@@ -211,7 +328,7 @@ function spendStat(p,k){if(p.statPoints<=0||p.stats[k]>=STAT_CAP)return false;p.
 function spendSkill(p,k){if(p.skillPoints<=0||p.mastery[k]>=Math.min(SKILL_CAP,p.level))return false;p.mastery[k]++;p.skillPoints--;return true}
 function unmet(p,req){const o=[];for(const k in req){const have=k==='level'?p.level:stat(p,k);if(have<req[k])o.push(`${REQ_LABELS[k]} ${req[k]} (є ${have})`)}return o}
 function buyGear(p,key){const g=GEAR[key];if(p.owned.includes(key))return [false,'Це спорядження вже у вас.'];if(p.credits<g.price)return [false,`Бракує ${g.price-p.credits} кр.`];p.credits-=g.price;p.owned.push(key);return [true,`Придбано: ${g.name} (−${g.price} кр.)`]}
-function equip(p,key){const g=GEAR[key];if(!p.owned.includes(key))return [false,'Спершу придбайте це спорядження.'];const l=unmet(p,g.req);if(l.length)return [false,'Вимоги не виконано: '+l.join(', ')];p.gear[g.slot]=key;return [true,'Вдягнено: '+g.name]}
+function equip(p,key){const g=GEAR[key];if(!p.owned.includes(key))return [false,'Спершу придбайте це спорядження.'];const l=unmet(p,g.req);if(l.length)return [false,'Вимоги не виконано: '+l.join(', ')];p.gear[g.slot]=key;renderHero(p);return [true,'Вдягнено: '+g.name]}
 function buySupply(p,key){const [name,qty,price]=SHOP_SUPPLIES[key];if(p.credits<price)return [false,`Бракує ${price-p.credits} кр.`];p.credits-=price;addItem(p,key,qty);return [true,`Придбано: ${name} (−${price} кр.)`]}
 const say2=r=>(r[0]?good:bad)(r[1]);
 async function developMenu(p){
@@ -403,7 +520,7 @@ async function spar(){
   try{reward(await fight(p,[makeTrainer(p.level,c)]))}
   catch(e){if(e instanceof Died){p.hp=Math.max(1,Math.floor(maxHp(p)/4));warn('Вас «вбили» на тренуванні. Апотекарій заклеює вам ребра, нічого серйозного.')}else throw e}
 }
-function gainRelic(k){G.player.relics.includes(k)||G.player.relics.push(k);good(`Здобуто реліквію: ${RELICS[k].name} (${RELICS[k].desc}).`)}
+function gainRelic(k){G.player.relics.includes(k)||G.player.relics.push(k);renderHero(G.player);good(`Здобуто реліквію: ${RELICS[k].name} (${RELICS[k].desc}).`)}
 
 // ============================ ЗБЕРЕЖЕННЯ ============================
 const SAVE_PREFIX='sapphire_save_';
@@ -655,6 +772,7 @@ async function play(){
 
 // ============================ МЕНЮ ============================
 function showBanner(){
+  renderHero(null);
   out.innerHTML=`<header class="cover">
     <img src="art/helix-9.jpg" width="1536" height="1024" alt="Лицар у сапфіровій броні з гербовим щитом на тлі руїн Гелікса-9">
     <div class="cover-copy">
