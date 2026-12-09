@@ -17,7 +17,13 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.
 .rule{border-top:1px solid var(--line);margin:16px 0 8px;text-align:center;color:var(--blue);font-weight:bold;position:relative}
 .rule span{position:relative;top:-.8em;background:var(--bg);padding:0 10px}
 .rule.red{border-color:#5a2020;color:var(--red)}.rule.green{border-color:#1f4a33;color:var(--green)}.rule.yellow{border-color:#5a4a1a;color:var(--gold)}
-pre.banner{color:var(--blue);margin:8px auto;text-align:center;font-size:13px;line-height:1.15;overflow-x:auto}
+.cover{position:relative;display:grid;align-items:end;isolation:isolate;overflow:hidden;min-height:clamp(250px,52vh,490px);border:1px solid #43618d;border-radius:10px;background:#101d32}
+.cover img,.cover::after{position:absolute;inset:0;width:100%;height:100%}
+.cover img{object-fit:cover;object-position:64% 32%;z-index:-2}
+.cover::after{content:"";z-index:-1;background:linear-gradient(90deg,#070e1c 0%,#070e1ccc 24%,transparent 74%),linear-gradient(0deg,#070e1cee,transparent 55%)}
+.cover-copy{padding:clamp(18px,5vw,48px);max-width:540px}
+.cover h1{margin:0;color:#e5efff;font:800 clamp(1.7rem,6vw,3.5rem)/1.04 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.035em}
+.cover p{margin:.75em 0 0;color:#ecc477;font-size:clamp(.85rem,2vw,1rem)}
 .center{text-align:center}
 .bold{font-weight:bold}.dim{color:var(--dim)}.red{color:var(--red)}.green{color:var(--green)}.yellow{color:var(--gold)}.blue{color:var(--blue)}.cyan{color:var(--cyan)}.ital{font-style:italic}
 .bar b{color:var(--green);font-weight:normal}.bar.y b{color:var(--gold)}.bar.r b{color:var(--red)}.bar.f b{color:var(--blue)}.bar i{color:#27324d;font-style:normal}
@@ -30,7 +36,7 @@ pre.banner{color:var(--blue);margin:8px auto;text-align:center;font-size:13px;li
 input.txt,textarea{width:100%;background:#0a1226;color:var(--fg);border:1px solid var(--blue);border-radius:6px;padding:8px 10px;font:inherit}
 textarea{height:90px;margin:6px 0}
 .row{display:flex;gap:8px}.row .opt{width:auto;margin:0}
-@media(max-width:560px){body{font-size:14px}pre.banner{font-size:9px}}
+@media(max-width:560px){body{font-size:14px}.cover img{object-position:68% 30%}.cover::after{background:linear-gradient(0deg,#070e1c 0%,#070e1caa 29%,transparent 76%)}}
 </style>
 </head>
 <body>
@@ -451,25 +457,15 @@ async function play(){
 }
 
 // ============================ МЕНЮ ============================
-const BANNER=`            ╔═══════════════════════════╗
-        ╔═══╝   ◆         ┃         ◆   ╚═══╗
-        ║                ┏┻┓                ║
-        ║       ═════════╋╋╋═════════       ║
-        ║                ┃┃┃                ║
-        ║       ◆        ┃┃┃        ◆       ║
-        ╚╗               ┃┃┃               ╔╝
-         ╚╗              ┃┃┃              ╔╝
-          ╚╗             ╋╋╋             ╔╝
-           ╚╗            ▼▼▼            ╔╝
-            ╚╗                         ╔╝
-             ╚═╗                     ╔═╝
-               ╚═══╗             ╔═══╝
-                   ╚═════╦═════╝
-                         ▼`;
 function showBanner(){
-  out.innerHTML='';const pre=document.createElement('pre');pre.className='banner';pre.textContent=BANNER;out.appendChild(pre);
-  line('С А П Ф І Р О В І   Щ И Т И','center bold blue');line('— Орден Безсмертного Владики —','center dim');blank();
-  line('«У 41-му тисячолітті є лише війна. І лише вірні витримають її.»','center yellow ital');blank();
+  out.innerHTML=`<header class="cover">
+    <img src="art/helix-9.jpg" width="1536" height="1024" alt="Лицар у сапфіровій броні з гербовим щитом на тлі руїн Гелікса-9">
+    <div class="cover-copy">
+      <h1>Сапфірові Щити</h1>
+      <p>Орден Безсмертного Владики</p>
+    </div>
+  </header>`;
+  out.scrollTop=0;
 }
 async function createCharacter(){
   rule('ПОСВЯТА В ЛИЦАРІ','');
