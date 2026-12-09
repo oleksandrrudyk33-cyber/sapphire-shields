@@ -2,14 +2,41 @@
 import os
 import time
 
+from rich import box
 from rich.align import Align
-from rich.console import Console
+from rich.console import Console, Group
 from rich.markup import escape
 from rich.panel import Panel
 from rich.rule import Rule
 from rich.table import Table
+from rich.text import Text
+from rich.theme import Theme
 
-console = Console(highlight=False)
+THEME = Theme({
+    "sapphire": "#699cff",
+    "steel": "#304969",
+    "ice": "#c2d9fa",
+    "muted": "#91a7c4",
+    "gold": "#ecc477",
+    "ember": "#f58b86",
+    "mint": "#80d7b1",
+    "bold sapphire": "bold #699cff",
+    "bold ice": "bold #c2d9fa",
+    "italic ice": "italic #c2d9fa",
+    "italic muted": "italic #91a7c4",
+    "italic bold gold": "italic bold #ecc477",
+    "bold gold": "bold #ecc477",
+    "bold ember": "bold #f58b86",
+    "bold mint": "bold #80d7b1",
+})
+console = Console(highlight=False, theme=THEME)
+RULE_STYLES = {
+    "blue": "sapphire",
+    "bright_blue": "sapphire",
+    "green": "mint",
+    "red": "ember",
+    "yellow": "gold",
+}
 FAST = os.environ.get("SHIELDS_FAST") == "1"  # без пауз (для тестів)
 
 
@@ -17,40 +44,37 @@ class QuitToMenu(Exception):
     """Гравець хоче вийти до головного меню (або закінчився ввід)."""
 
 
-BANNER = r"""
-            ╔═══════════════════════════╗
-        ╔═══╝   ◆         ┃         ◆   ╚═══╗
-        ║                ┏┻┓                ║
-        ║       ═════════╋╋╋═════════       ║
-        ║                ┃┃┃                ║
-        ║       ◆        ┃┃┃        ◆       ║
-        ╚╗               ┃┃┃               ╔╝
-         ╚╗              ┃┃┃              ╔╝
-          ╚╗             ╋╋╋             ╔╝
-           ╚╗            ▼▼▼            ╔╝
-            ╚╗                         ╔╝
-             ╚═╗                     ╔═╝
-               ╚═══╗             ╔═══╝
-                   ╚═════╦═════╝
-                         ▼
-"""
+CREST = (
+    ("steel",    "╔══════╦══════╗"),
+    ("sapphire", "║╲     ◆     ╱║"),
+    ("sapphire", "║ ╲   ╱ ╲   ╱ ║"),
+    ("ice",      "║  ◆─╱   ╲─◆  ║"),
+    ("ice",      "║   ╲╲   ╱╱   ║"),
+    ("sapphire", "╲    ╲╲ ╱╱    ╱"),
+    ("sapphire", " ╲     ◆     ╱ "),
+    ("steel",    "  ╰────▼────╯  "),
+)
+
 
 def show_banner() -> None:
     console.clear()
-    console.print(Align.center(f"[bold blue]{BANNER}[/]"))
-    console.print(Align.center("[bold bright_blue]С А П Ф І Р О В І   Щ И Т И[/]"))
-    console.print(Align.center("[dim blue]— Орден Безсмертного Владики —[/]"))
-    console.print()
-    console.print(Align.center(
-        "[italic yellow]«У 41-му тисячолітті є лише війна. І лише вірні витримають її.»[/]"))
-    console.print()
+    crest = Text("\n").join(Text(line.center(17), style) for style, line in CREST)
+    title = Text("САПФІРОВІ ЩИТИ", "bold ice", justify="center")
+    subtitle = Text("Орден Безсмертного Владики", "gold", justify="center")
+    motto = Text("«У 41-му тисячолітті є лише війна. І лише вірні витримають її.»",
+                 "italic muted", justify="center")
+    console.print(Align.center(Panel(
+        Group(Align.center(crest), Text(), title, subtitle, Text(), motto),
+        box=box.DOUBLE, border_style="sapphire", padding=(1, 2),
+        width=min(console.width, 68),
+    )))
 
 
 def pause(text: str = "Натисніть Enter, щоб продовжити…") -> None:
     if FAST:
         return
     try:
-        console.input(f"[dim]{text}[/]")
+        console.input(f"[muted]{escape(text)}[/]")
     except EOFError:
         raise QuitToMenu()
 
@@ -62,23 +86,26 @@ def sleep(sec: float) -> None:
 
 def rule(title: str, style: str = "blue") -> None:
     console.print()
-    console.print(Rule(f"[bold]{title}[/]", style=style))
+    accent = RULE_STYLES.get(style, style)
+    console.print(Rule(Text(title, f"bold {accent}"), style=accent, align="left"))
 
 
 def narrate(text: str, title: str | None = None) -> None:
     """Опис сцени."""
     console.print()
-    console.print(Panel(text, title=title, title_align="left",
-                        border_style="blue", padding=(1, 2)))
+    heading = Text(title, "bold ice") if title else None
+    console.print(Panel(Text(text, "ice"), title=heading, title_align="left",
+                        box=box.ROUNDED, border_style="sapphire", padding=(1, 2),
+                        width=min(console.width, 96)))
 
 
 def litany(text: str) -> None:
     console.print()
-    console.print(Align.center(f"[italic bold yellow]✠ {text} ✠[/]"))
+    console.print(Align.center(f"[italic bold gold]✠ {text} ✠[/]"))
 
 
 def say(speaker: str, text: str, color: str = "cyan") -> None:
-    console.print(f"\n[bold {color}]{escape(speaker)}:[/] [italic]«{text}»[/]")
+    console.print(f"\n[bold {RULE_STYLES.get(color, color)}]{escape(speaker)}[/]  [italic ice]«{escape(text)}»[/]")
 
 
 def info(text: str, style: str = "white") -> None:
@@ -86,35 +113,45 @@ def info(text: str, style: str = "white") -> None:
 
 
 def good(text: str) -> None:
-    console.print(f"[bold green]{text}[/]")
+    console.print(f"[bold mint]{escape(text)}[/]")
 
 
 def bad(text: str) -> None:
-    console.print(f"[bold red]{text}[/]")
+    console.print(f"[bold ember]{escape(text)}[/]")
 
 
 def warn(text: str) -> None:
-    console.print(f"[bold yellow]{text}[/]")
+    console.print(f"[bold gold]{escape(text)}[/]")
 
 
 def choose(options: list[str], prompt: str = "Ваш вибір") -> int:
     """Показує нумероване меню, повертає індекс (0-based)."""
     console.print()
+    menu = Table.grid(padding=(0, 2))
+    menu.add_column(style="bold sapphire", justify="right", no_wrap=True)
+    menu.add_column()
     for i, opt in enumerate(options, 1):
-        console.print(f"  [bold bright_blue]{i}[/]) {opt}")
+        menu.add_row(f"{i:02}", Text.from_markup(opt))
+    console.print(Panel(menu, title=Text(prompt, "bold ice"), title_align="left",
+                        box=box.ROUNDED, border_style="steel", padding=(0, 1),
+                        width=min(console.width, 96)))
     while True:
         try:
-            raw = console.input(f"[bold cyan]{prompt} ▸ [/]").strip()
+            raw = console.input("[bold sapphire]› [/]").strip()
         except EOFError:
             raise QuitToMenu()
-        if raw.isdigit() and 1 <= int(raw) <= len(options):
-            return int(raw) - 1
-        console.print("[red]Оберіть номер зі списку.[/]")
+        try:
+            number = int(raw) if raw.isdecimal() else 0
+        except ValueError:
+            number = 0
+        if 1 <= number <= len(options):
+            return number - 1
+        console.print("[ember]Оберіть номер зі списку.[/]")
 
 
 def ask_text(prompt: str, default: str = "") -> str:
     try:
-        raw = console.input(f"[bold cyan]{prompt} ▸ [/]").strip()
+        raw = console.input(f"[bold sapphire]{escape(prompt)} › [/]").strip()
     except EOFError:
         raise QuitToMenu()
     return raw or default
@@ -127,24 +164,39 @@ def confirm(question: str) -> bool:
 def bar(cur: int, mx: int, width: int = 20, color: str = "green") -> str:
     mx = max(mx, 1)
     filled = max(0, min(width, round(width * cur / mx)))
-    return f"[{color}]{'█' * filled}[/][dim]{'░' * (width - filled)}[/] {cur}/{mx}"
+    return f"[{color}]{'━' * filled}[/][steel]{'─' * (width - filled)}[/] {cur}/{mx}"
 
 
 def show_status(p) -> None:
-    hp_color = "green" if p.hp > p.max_hp * 0.6 else "yellow" if p.hp > p.max_hp * 0.33 else "red"
-    doubt_color = "green" if p.doubt < 4 else "yellow" if p.doubt < 7 else "red"
-    console.print(
-        f"[bold]{escape(p.name)}[/]  "
-        f"Здоров'я {bar(p.hp, p.max_hp, 16, hp_color)}  "
-        f"Віра {bar(p.faith_pool, p.max_faith, 10, 'bright_blue')}  "
-        f"Сумнів {bar(p.doubt, 10, 10, doubt_color)}")
+    hp_color = "mint" if p.wound_penalty == 0 else "gold" if p.wound_penalty == 1 else "ember"
+    doubt_color = "muted" if p.doubt < 4 else "gold" if p.doubt < 7 else "ember"
+    meters = (
+        ("Здоров'я", bar(p.hp, p.max_hp, 12, hp_color)),
+        ("Віра", bar(p.faith_pool, p.max_faith, 10, "sapphire")),
+        ("Сумнів", bar(p.doubt, 10, 10, doubt_color)),
+    )
+    status = Table.grid(padding=(0, 2))
+    if console.width >= 72:
+        for _ in meters:
+            status.add_column(no_wrap=True)
+        status.add_row(*(Text(label, "muted") for label, _ in meters))
+        status.add_row(*(meter for _, meter in meters))
+    else:
+        status.add_column(style="muted")
+        status.add_column()
+        for label, meter in meters:
+            status.add_row(label, meter)
+    console.print(Panel(status, title=Text(p.name, "bold ice"), title_align="left",
+                        box=box.ROUNDED, border_style="steel", padding=(0, 1),
+                        width=min(console.width, 96)))
 
 
 def show_sheet(p) -> None:
     from items import ITEM_NAMES, RELICS
-    t = Table(title=f"Брат-лицар {escape(p.name)}", border_style="blue")
+    t = Table(title=Text(f"Брат-лицар {p.name}", "bold ice"), box=box.ROUNDED,
+              border_style="steel", header_style="bold sapphire", title_justify="left")
     t.add_column("Характеристика")
-    t.add_column("Значення", justify="right")
+    t.add_column("Значення", justify="right", style="gold")
     t.add_row("Сила", str(p.stat("strength")))
     t.add_row("Витривалість", str(p.stat("endurance")))
     t.add_row("Вміння зі зброєю", str(p.stat("skill")))
