@@ -89,8 +89,17 @@ const confirmQ=async q=>(await choose(['Так','Ні'],q))===0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 // ============================ ДАНІ ============================
-const STAT_LABELS={strength:'Сила',endurance:'Витривалість',skill:'Вміння зі зброєю',faith:'Віра'};
-const STAT_CAP=10;
+const STAT_LABELS={strength:'Сила',agility:'Спритність',intuition:'Інтуїція',endurance:'Витривалість',skill:'Вміння зі зброєю',faith:'Віра'};
+const STAT_HINTS={strength:'шкода ланцюгового меча, вимоги до зброї',agility:'уворот: ворогам важче влучити (+1 за кожні 2 очки)',intuition:'криті удари: з 6 — 19-20, з 9 — 18-20',endurance:'здоров\'я (+4 за очко), вимоги до броні',skill:'влучання болтером і мечем, вимоги до зброї',faith:'запас і сила молитов, опір страху та спокусам'};
+const STAT_CAP=15,STAT_POINTS_PER_LEVEL=3,SKILL_POINTS_PER_LEVEL=1,MAX_LEVEL=10,SKILL_CAP=5;
+const XP_TABLE=[0,80,200,360,560,800,1100,1450,1850,2300];
+const SKILLS={
+ bolter:['Болтерна стрільба','+1 влучання за кожні 2 ранги, +1 шкоди за ранг'],
+ melee:['Ближній бій','+1 влучання за кожні 2 ранги, +1 шкоди за ранг'],
+ grenade:['Підривна справа','+2 шкоди гранат за ранг'],
+ prayer:['Молитовна практика','+1 до кидка молитви за ранг; з 4-го рангу Благословення +1 хід'],
+ medic:['Польова медицина','+2 до лікування ін\'єкціями за ранг'],
+};
 const ITEM_NAMES={bolt_ammo:'Болтерні набої',grenade:'Осколкові гранати',medkit:"Медичні ін'єкції"};
 const RELICS={
  commander_seal:{name:'Печатка Командора',desc:'+1 броня',bonus:{armor:1}},
@@ -99,32 +108,69 @@ const RELICS={
  saint_plate:{name:'Пластина Святого Авгора',desc:'+1 броня',bonus:{armor:1}},
  iron_gauntlet:{name:'Залізна рукавиця Кроаса',desc:'+1 Сила',bonus:{strength:1}},
 };
-const ENEMY_TYPES={
- ork_grunt:{name:'Зеленошкірий дикун',hp:17,skill:3,armor:3,dmg:[1,6,2],verbs:['рубає іржавим тесаком','лупить саморобною кувалдою','в\'їдається ікластою пащею']},
- ork_brute:{name:'Зеленошкірий громило',hp:24,skill:3,armor:4,dmg:[1,6,3],verbs:['трощить броню важким молотом','таранить вас плечем','вимахує розпеченою сокирою']},
- ork_boss:{name:'Воєвода Горлаш Кістоламач',hp:38,skill:4,armor:4,dmg:[2,6,0],fear:true,verbs:['обрушує подвійний удар кігтя-різака','б\'є кулаком, що важить як танк','рве повітря гуркотом дробовика']},
- cultist:{name:'Культист Хаосу',hp:12,skill:2,armor:1,dmg:[1,6,2],verbs:['встромляє ритуальний кинджал','стріляє з обріза','б\'є ланцюгом з шипами']},
- cult_champion:{name:'Спотворений відступник',hp:24,skill:3,armor:3,dmg:[1,8,2],fear:true,verbs:['розриває вас мутованими пазурами','б\'є кістяним клинком','ревучи, кидається в обійми']},
- cult_priest:{name:'Жрець Багряного Шепоту',hp:34,skill:3,armor:3,dmg:[1,8,1],fear:true,regen:1,verbs:['випускає хвилю багряного вогню','вражає посохом, що шепоче','торкається вас крижаною рукою']},
- mech_dead:{name:'Механічний мрець',hp:24,skill:3,armor:4,dmg:[1,8,2],fear:true,verbs:['б\'є сталевою кінцівкою','спалює вас променем із ока','стискає клешнею']},
- mech_scarab:{name:'Скарабей-жнець',hp:10,skill:3,armor:2,dmg:[1,6,1],verbs:['вгризається лезами в зчленування','розрізає сухожилля','виплюває кислоту']},
- mech_guardian:{name:'Давній Страж Некрополя',hp:46,skill:4,armor:4,dmg:[2,6,1],fear:true,regen:2,verbs:['опускає гігантський серп','випускає розряд мертвої енергії','топче вас золотою ступнею']},
+// Спорядження: купити можна що завгодно, вдягнути — лише з потрібним рівнем і характеристиками
+const SLOT_LABELS={bolter:'Болтер',blade:'Ланцюговий меч',armor:'Силова броня'};
+const GEAR={
+ bolter_1:{slot:'bolter',name:'Болтер «Вірний» Mk I',price:0,req:{},bonus:{}},
+ bolter_2:{slot:'bolter',name:'Болтер «Каратель»',price:90,req:{level:2,skill:4},bonus:{hit:1,dmg:1}},
+ bolter_3:{slot:'bolter',name:'Болтер «Праведник»',price:220,req:{level:4,skill:6},bonus:{hit:1,dmg:3}},
+ bolter_4:{slot:'bolter',name:'Болтер «Вердикт»',price:450,req:{level:6,skill:8},bonus:{hit:2,dmg:5,crit:1}},
+ blade_1:{slot:'blade',name:'Ланцюговий меч Mk I',price:0,req:{},bonus:{}},
+ blade_2:{slot:'blade',name:'Меч «Жнець»',price:90,req:{level:2,strength:5},bonus:{hit:1,dmg:1}},
+ blade_3:{slot:'blade',name:'Меч «Скорботник»',price:220,req:{level:4,strength:7},bonus:{hit:1,dmg:3}},
+ blade_4:{slot:'blade',name:'Святий клинок Кроаса',price:450,req:{level:6,strength:9},bonus:{dmg:5,crit:1}},
+ armor_1:{slot:'armor',name:'Броня «Сапфір» Mk I',price:0,req:{},bonus:{armor:6}},
+ armor_2:{slot:'armor',name:'Броня «Бастіон»',price:100,req:{level:2,endurance:4},bonus:{armor:7}},
+ armor_3:{slot:'armor',name:'Броня «Цитадель»',price:240,req:{level:4,endurance:6},bonus:{armor:8}},
+ armor_4:{slot:'armor',name:'Броня «Незламний»',price:480,req:{level:6,endurance:8},bonus:{armor:9}},
 };
-function makeEnemy(k){const t=ENEMY_TYPES[k];return {...t,maxHp:t.hp,regen:t.regen||0,fear:!!t.fear,alive:true}}
+const START_GEAR={bolter:'bolter_1',blade:'blade_1',armor:'armor_1'};
+const SHOP_SUPPLIES={bolt_ammo:['Болтерні набої ×10',10,15],grenade:['Осколкова граната',1,25],medkit:['Медична ін\'єкція',1,30]};
+const REQ_LABELS={level:'Рівень',strength:'Сила',agility:'Спритність',intuition:'Інтуїція',endurance:'Витривалість',skill:'Вміння',faith:'Віра'};
+const BONUS_LABELS={hit:'влучання',dmg:'шкода',crit:'крит'};
+const describeBonus=b=>Object.keys(b).map(k=>k==='armor'?'броня '+b[k]:'+'+b[k]+' '+BONUS_LABELS[k]).join(', ')||'базова модель';
+const ENEMY_TYPES={
+ ork_grunt:{name:'Зеленошкірий дикун',hp:17,skill:3,armor:3,dmg:[1,6,2],xp:12,credits:8,verbs:['рубає іржавим тесаком','лупить саморобною кувалдою','в\'їдається ікластою пащею']},
+ ork_brute:{name:'Зеленошкірий громило',hp:24,skill:3,armor:4,dmg:[1,6,3],xp:20,credits:14,verbs:['трощить броню важким молотом','таранить вас плечем','вимахує розпеченою сокирою']},
+ ork_boss:{name:'Воєвода Горлаш Кістоламач',hp:38,skill:4,armor:4,dmg:[2,6,0],fear:true,blocks:2,xp:60,credits:50,verbs:['обрушує подвійний удар кігтя-різака','б\'є кулаком, що важить як танк','рве повітря гуркотом дробовика']},
+ cultist:{name:'Культист Хаосу',hp:12,skill:2,armor:1,dmg:[1,6,2],xp:8,credits:6,verbs:['встромляє ритуальний кинджал','стріляє з обріза','б\'є ланцюгом з шипами']},
+ cult_champion:{name:'Спотворений відступник',hp:24,skill:3,armor:3,dmg:[1,8,2],fear:true,xp:24,credits:18,verbs:['розриває вас мутованими пазурами','б\'є кістяним клинком','ревучи, кидається в обійми']},
+ cult_priest:{name:'Жрець Багряного Шепоту',hp:34,skill:3,armor:3,dmg:[1,8,1],fear:true,regen:1,blocks:2,xp:55,credits:45,verbs:['випускає хвилю багряного вогню','вражає посохом, що шепоче','торкається вас крижаною рукою']},
+ mech_dead:{name:'Механічний мрець',hp:24,skill:3,armor:4,dmg:[1,8,2],fear:true,xp:22,credits:16,verbs:['б\'є сталевою кінцівкою','спалює вас променем із ока','стискає клешнею']},
+ mech_scarab:{name:'Скарабей-жнець',hp:10,skill:3,armor:2,dmg:[1,6,1],xp:7,credits:5,verbs:['вгризається лезами в зчленування','розрізає сухожилля','виплюває кислоту']},
+ mech_guardian:{name:'Давній Страж Некрополя',hp:46,skill:4,armor:4,dmg:[2,6,1],fear:true,regen:2,blocks:2,xp:110,credits:80,verbs:['опускає гігантський серп','випускає розряд мертвої енергії','топче вас золотою ступнею']},
+};
+const TIER_HP=[1,1.15,1.3];
+function makeEnemy(key,tier=0){const t=ENEMY_TYPES[key],hp=Math.round(t.hp*TIER_HP[tier]);
+  return {...t,hp,maxHp:hp,skill:t.skill+tier,dmg:[t.dmg[0],t.dmg[1],t.dmg[2]+tier],regen:t.regen||0,fear:!!t.fear,blocks:t.blocks||1,alive:true,slowed:0,blockZones:[]}}
+function makeTrainer(level,diff){
+  const names=['Сервітор-манекен','Бойовий сервітор «Скрип»','Вартовий-інструктор «Залізний Ерік»'],hp=Math.round((14+5*level)*[.8,1,1.25][diff]);
+  return {name:names[diff],hp,maxHp:hp,skill:2+Math.floor(level/2)+(diff===2?1:0),armor:1+Math.floor(level/2),dmg:[1,6,1+Math.floor(level/2)],regen:0,fear:false,
+    blocks:diff===2&&level>=4?2:1,xp:Math.round((10+4*level)*[.7,1,1.5][diff]),credits:Math.round((6+3*level)*[.7,1,1.5][diff]),alive:true,slowed:0,blockZones:[],
+    verbs:['б\'є манипулятором','завдає калібрувального удару','рубить тренувальним клинком']}}
 const d=n=>1+Math.floor(Math.random()*n);
 const dice=(n,s)=>{let t=0;for(let i=0;i<n;i++)t+=d(s);return t};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 // ============================ ПЕРСОНАЖ ============================
 class Died extends Error{} class Fell extends Error{}
-function newChar(name,stats){const p={name,stats:{...stats},doubt:0,inv:{bolt_ammo:24,grenade:3,medkit:3},relics:[],kills:0,level:1};p.hp=maxHp(p);p.faithPool=maxFaith(p);return p}
+const defaultMastery=()=>({bolter:0,melee:0,grenade:0,prayer:0,medic:0});
+function newChar(name,stats){const p={name,stats:{...stats},doubt:0,inv:{bolt_ammo:24,grenade:3,medkit:3},relics:[],kills:0,level:1,xp:0,credits:0,statPoints:0,skillPoints:0,mastery:defaultMastery(),gear:{...START_GEAR},owned:Object.values(START_GEAR)};p.hp=maxHp(p);p.faithPool=maxFaith(p);return p}
 const bonus=(p,k)=>p.relics.reduce((s,r)=>s+(RELICS[r].bonus[k]||0),0);
 const stat=(p,k)=>p.stats[k]+bonus(p,k);
+const gearBonus=(p,k,slot)=>(slot?[slot]:Object.keys(p.gear)).reduce((s,sl)=>s+(GEAR[p.gear[sl]].bonus[k]||0),0);
 const maxHp=p=>24+4*p.stats.endurance+3*(p.level-1);
-const armor=p=>6+bonus(p,'armor');
+const armor=p=>gearBonus(p,'armor')+bonus(p,'armor');
 const maxFaith=p=>p.stats.faith+bonus(p,'faith');
+const dodge=p=>Math.floor(stat(p,'agility')/2);
+const blocksBase=p=>p.level>=5?2:1;
+const critThreshold=(p,slot)=>Math.max(15,20-Math.max(0,Math.floor((stat(p,'intuition')-3)/3))-gearBonus(p,'crit',slot));
+const rankFor=(p,slot)=>p.mastery[slot==='bolter'?'bolter':'melee'];
+const weaponHit=(p,slot)=>Math.floor(rankFor(p,slot)/2)+gearBonus(p,'hit',slot);
+const weaponDmg=(p,slot)=>rankFor(p,slot)+gearBonus(p,'dmg',slot);
 const woundPen=p=>p.hp<=maxHp(p)*0.33?2:p.hp<=maxHp(p)*0.6?1:0;
 const doubtPen=p=>p.doubt<4?0:p.doubt<7?1:2;
+const xpNext=p=>p.level<MAX_LEVEL?XP_TABLE[p.level]:null;
 function takeDamage(p,raw,extra=0){const t=Math.max(1,raw-Math.floor(armor(p)/2)-extra);p.hp=Math.max(0,p.hp-t);return t}
 function heal(p,n){const b=p.hp;p.hp=Math.min(maxHp(p),p.hp+n);return p.hp-b}
 const addFaith=(p,n)=>{p.faithPool=Math.max(0,Math.min(maxFaith(p),p.faithPool+n))};
@@ -133,19 +179,83 @@ function useItem(p,k){if((p.inv[k]||0)>0){p.inv[k]--;return true}return false}
 const addItem=(p,k,n)=>{p.inv[k]=(p.inv[k]||0)+n};
 function statusHtml(p){
   const hc=p.hp>maxHp(p)*.6?'':p.hp>maxHp(p)*.33?'y':'r', dc=p.doubt<4?'':p.doubt<7?'y':'r';
-  return '<b>'+esc(p.name)+'</b>  Здоров\'я '+bar(p.hp,maxHp(p),14,hc)+'  Віра '+bar(p.faithPool,maxFaith(p),10,'f')+'  Сумнів '+bar(p.doubt,10,10,dc);
+  return '<b>'+esc(p.name)+'</b> <span class="dim">· рівень '+p.level+'</span>  Здоров\'я '+bar(p.hp,maxHp(p),14,hc)+'  Віра '+bar(p.faithPool,maxFaith(p),10,'f')+'  Сумнів '+bar(p.doubt,10,10,dc);
 }
 const showStatus=p=>line(statusHtml(p));
 function showSheet(p){
-  const rows=Object.keys(STAT_LABELS).map(k=>STAT_LABELS[k]+': <b>'+stat(p,k)+'</b>').join(' · ');
-  line('<span class="bold blue">Брат-лицар '+esc(p.name)+'</span>');
-  line(rows+' · Броня: <b>'+armor(p)+'</b> · Рівень '+p.level+' · Вбито: '+p.kills);
+  const eff={strength:`шкода меча +${Math.floor(stat(p,'strength')/2)}`,agility:`уворот: ворогам −${dodge(p)} до влучання`,intuition:`крит болтера від ${critThreshold(p,'bolter')} на d20`,endurance:`макс. здоров'я ${maxHp(p)}`,skill:`+${stat(p,'skill')} до влучання`,faith:`запас Віри ${maxFaith(p)}`};
+  line('<span class="bold blue">Брат-лицар '+esc(p.name)+' · рівень '+p.level+'</span>');
+  for(const k in STAT_LABELS){const x=bonus(p,k);line(esc(STAT_LABELS[k]).padEnd(18,' ')+' <b>'+p.stats[k]+(x?' (+'+x+')':'')+'</b> <span class="dim">'+esc(eff[k])+'</span>')}
+  line('Броня'.padEnd(18,' ')+' <b>'+armor(p)+'</b> <span class="dim">поглинає '+Math.floor(armor(p)/2)+' шкоди; блок зон: '+blocksBase(p)+'</span>');
   showStatus(p);
-  line('<b>Спорядження:</b> Болтер, ланцюговий меч · '+Object.keys(p.inv).map(k=>ITEM_NAMES[k]+': '+p.inv[k]).join(', '));
+  const nx=xpNext(p);line('<b>Досвід '+p.xp+(nx?' / '+nx:' (максимум)')+'</b> · кредити <span class="yellow">'+p.credits+' кр.</span> · вбито ворогів '+p.kills);
+  if(p.statPoints||p.skillPoints)line('<span class="yellow bold">★ Вільні очки: характеристики '+p.statPoints+', навички '+p.skillPoints+'</span>');
+  line('<b>Майстерність:</b> '+(Object.keys(p.mastery).filter(k=>p.mastery[k]).map(k=>esc(SKILLS[k][0])+' '+p.mastery[k]).join(', ')||'поки що немає'));
+  for(const sl in SLOT_LABELS){const g=GEAR[p.gear[sl]];line('<b>'+SLOT_LABELS[sl]+':</b> '+esc(g.name)+' ('+esc(describeBonus(g.bonus))+')')}
+  line('<b>Припаси:</b> '+Object.keys(p.inv).map(k=>ITEM_NAMES[k]+': '+p.inv[k]).join(', '));
   if(p.relics.length)line('<b>Реліквії:</b> '+p.relics.map(r=>esc(RELICS[r].name)+' ('+RELICS[r].desc+')').join('; '));
 }
 
+// ============================ ПРОКАЧКА ============================
+function gainXp(p,amount,quiet){
+  if(amount<=0)return 0;p.xp+=amount;let gained=0;
+  while(p.level<MAX_LEVEL&&p.xp>=XP_TABLE[p.level]){
+    p.level++;p.statPoints+=STAT_POINTS_PER_LEVEL;p.skillPoints+=SKILL_POINTS_PER_LEVEL;heal(p,Math.floor(maxHp(p)/4));addFaith(p,1);gained++;
+    if(!quiet){rule('★ РІВЕНЬ '+p.level+' ★','yellow');good(`Досвід загартував вас! Отримано ${STAT_POINTS_PER_LEVEL} очок характеристик і ${SKILL_POINTS_PER_LEVEL} очко навичок. Здоров'я зросло, Віра +1.`)}
+  }
+  if(!quiet){const nx=xpNext(p);line('<span class="yellow">Досвід +'+amount+' ('+p.xp+' · '+(nx?'до наступного рівня '+(nx-p.xp):'максимальний рівень')+')</span>')}
+  return gained;
+}
+const pendingPoints=p=>p.statPoints>0||p.skillPoints>0;
+function spendStat(p,k){if(p.statPoints<=0||p.stats[k]>=STAT_CAP)return false;p.stats[k]++;p.statPoints--;if(k==='endurance')p.hp+=4;if(k==='faith')p.faithPool=Math.min(maxFaith(p),p.faithPool+1);return true}
+function spendSkill(p,k){if(p.skillPoints<=0||p.mastery[k]>=Math.min(SKILL_CAP,p.level))return false;p.mastery[k]++;p.skillPoints--;return true}
+function unmet(p,req){const o=[];for(const k in req){const have=k==='level'?p.level:stat(p,k);if(have<req[k])o.push(`${REQ_LABELS[k]} ${req[k]} (є ${have})`)}return o}
+function buyGear(p,key){const g=GEAR[key];if(p.owned.includes(key))return [false,'Це спорядження вже у вас.'];if(p.credits<g.price)return [false,`Бракує ${g.price-p.credits} кр.`];p.credits-=g.price;p.owned.push(key);return [true,`Придбано: ${g.name} (−${g.price} кр.)`]}
+function equip(p,key){const g=GEAR[key];if(!p.owned.includes(key))return [false,'Спершу придбайте це спорядження.'];const l=unmet(p,g.req);if(l.length)return [false,'Вимоги не виконано: '+l.join(', ')];p.gear[g.slot]=key;return [true,'Вдягнено: '+g.name]}
+function buySupply(p,key){const [name,qty,price]=SHOP_SUPPLIES[key];if(p.credits<price)return [false,`Бракує ${price-p.credits} кр.`];p.credits-=price;addItem(p,key,qty);return [true,`Придбано: ${name} (−${price} кр.)`]}
+const say2=r=>(r[0]?good:bad)(r[1]);
+async function developMenu(p){
+  for(;;){
+    showSheet(p);
+    const c=await choose([`Характеристики — вільних очок: ${p.statPoints}`,`Навички-майстерність — вільних очок: ${p.skillPoints}`,'Готово'],'Розвиток героя');
+    if(c===0){const ks=Object.keys(STAT_LABELS);
+      for(;;){const i=await choose(ks.map(k=>`${STAT_LABELS[k]}: ${p.stats[k]} → ${p.stats[k]+1} — ${STAT_HINTS[k]}`).concat('Назад'),`Характеристики (вільних очок: ${p.statPoints})`);
+        if(i===ks.length)break;
+        if(spendStat(p,ks[i]))good(`${STAT_LABELS[ks[i]]} зростає до ${p.stats[ks[i]]}.`);else if(p.statPoints<=0)bad('Вільних очок характеристик немає. Їх дає новий рівень.');else bad('Характеристика досягла межі.')}}
+    else if(c===1){const ks=Object.keys(SKILLS);
+      for(;;){const i=await choose(ks.map(k=>`${SKILLS[k][0]}: ранг ${p.mastery[k]}/${Math.min(SKILL_CAP,p.level)} — ${SKILLS[k][1]}`).concat('Назад'),`Навички (вільних очок: ${p.skillPoints})`);
+        if(i===ks.length)break;
+        if(spendSkill(p,ks[i]))good(`${SKILLS[ks[i]][0]}: ранг ${p.mastery[ks[i]]}.`);else if(p.skillPoints<=0)bad('Вільних очок навичок немає. Їх дає новий рівень.');else bad('Ранг навички не може перевищувати ваш рівень (максимум 5).')}}
+    else return;
+  }
+}
+function gearLine(p,key){const g=GEAR[key],l=unmet(p,g.req);
+  const st=p.gear[g.slot]===key?'вдягнено':p.owned.includes(key)?'є в наявності':g.price+' кр.';
+  return `${g.name} — ${describeBonus(g.bonus)} · ${st} · `+(l.length?'вимоги: '+l.join(', '):'вимоги виконано')}
+async function shopMenu(p){
+  for(;;){
+    line('<span class="yellow">Ваші кошти: '+p.credits+' кр.</span>');
+    const c=await choose(['Витратні матеріали','Зброя та броня','Вийти від Квартирмейстера'],'Квартирмейстер');
+    if(c===0){const ks=Object.keys(SHOP_SUPPLIES);
+      for(;;){const i=await choose(ks.map(k=>`${SHOP_SUPPLIES[k][0]} — ${SHOP_SUPPLIES[k][2]} кр. (є: ${p.inv[k]||0})`).concat('Назад'),`Припаси · ${p.credits} кр.`);
+        if(i===ks.length)break;say2(buySupply(p,ks[i]))}}
+    else if(c===1){const slots=Object.keys(SLOT_LABELS),s=await choose(slots.map(x=>SLOT_LABELS[x]).concat('Назад'),'Категорія');
+      if(s===slots.length)continue;
+      const ks=Object.keys(GEAR).filter(k=>GEAR[k].slot===slots[s]);
+      for(;;){const i=await choose(ks.map(k=>gearLine(p,k)).concat('Назад'),`${SLOT_LABELS[slots[s]]} · ${p.credits} кр.`);
+        if(i===ks.length)break;const key=ks[i];
+        const r=p.owned.includes(key)?equip(p,key):buyGear(p,key);say2(r);
+        if(r[0]&&p.owned.includes(key)&&p.gear[GEAR[key].slot]!==key){const r2=equip(p,key);(r2[0]?good:warn)(r2[1])}}}
+    else return;
+  }
+}
+
 // ============================ БІЙ ============================
+const ZONES=['Голова','Корпус','Живіт','Ноги'],ZONE_WEIGHTS=[20,35,25,20],ZONE_HIT=[-2,1,0,-1],ZONE_MULT=[1.5,1,1.2,.8];
+const ZONE_HINT=['шкода ×1.5, влучати важче (−2)','найбільша ціль (+1 до влучання)','шкода ×1.2','шкода ×0.8, підкошує ворога (−2 до його влучання)'];
+function pickZones(n){const pool=[0,1,2,3],w=[...ZONE_WEIGHTS],out=[];
+  for(let k=0;k<Math.min(n,4);k++){let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;for(;i<w.length-1;i++){r-=w[i];if(r<0)break}out.push(pool[i]);pool.splice(i,1);w.splice(i,1)}return out}
+const zoneNames=zs=>[...zs].sort().map(z=>ZONES[z]).join(', ');
 async function faithTest(p,dc=12,b=0){const r=d(20);return [r+stat(p,'faith')+b>=dc,r]}
 const woundLevel=p=>p.hp<=maxHp(p)*.33?2:p.hp<=maxHp(p)*.6?1:0;
 async function temptation(p,buffs){
@@ -157,26 +267,39 @@ async function temptation(p,buffs){
     if(ok){good('«Я — щит. Я — сапфір. Геть!» Шепіт тане. Віра зміцніла.');addFaith(p,1);addDoubt(p,-1)}
     else{bad('Ви відбиваєте голос, та його сліди лишаються в думках.');addDoubt(p,1)}}
 }
-function attack(p,buffs,e,melee){
-  const roll=d(20),b=(melee?1:0)+(buffs.bless?2:0)+(buffs.rage?2:0);
-  const total=roll+stat(p,'skill')+b-woundPen(p)-doubtPen(p),tn=6+e.armor;
-  info(`${melee?'Ланцюговий меч':'Болтер'}: d20=${roll} + вміння/бонуси = ${total} проти ${tn}`);
+function attack(p,buffs,e,melee,zone){
+  const slot=melee?'blade':'bolter',weapon=melee?'Ланцюговий меч':'Болтер',roll=d(20),crit=roll>=critThreshold(p,slot);
   if(roll===1){bad(melee?'КРИТИЧНА ПОМИЛКА! Зубці меча зісковзують по броні — ви втрачаєте рівновагу.':'КРИТИЧНА ПОМИЛКА! Болтер заклинило — дух машини обурений. Хід втрачено.');return}
-  if(roll!==20&&total<tn){info(melee?'Промах. Клинок розсікає лише повітря.':'Промах. Снаряд розривається в порожнечі.');return}
-  let dmg=melee?dice(2,6)+Math.floor(stat(p,'strength')/2)+2:dice(2,6)+4;
-  dmg+=(buffs.bless?2:0)+(buffs.rage?3:0);
-  if(roll===20){dmg*=2;good('★ КРИТИЧНИЙ УДАР! ★ Праведний гнів Владики спрямовує вашу руку!')}
+  const blocked=e.blockZones.includes(zone);
+  if(blocked&&!crit){info(`${weapon} → ${ZONES[zone]}: ${e.name} прикрив цю зону — удар поглинуто блоком.`,'dim');return}
+  const b=(melee?1:0)+weaponHit(p,slot)+ZONE_HIT[zone]+(buffs.bless?2:0)+(buffs.rage?2:0);
+  const total=roll+stat(p,'skill')+b-woundPen(p)-doubtPen(p),tn=6+e.armor;
+  info(`${weapon} → ${ZONES[zone]}: d20=${roll} + вміння/бонуси = ${total} проти ${tn}`);
+  if(!crit&&total<tn){info(melee?'Промах. Клинок розсікає лише повітря.':'Промах. Снаряд розривається в порожнечі.');return}
+  const base=(melee?dice(2,6)+Math.floor(stat(p,'strength')/2)+2:dice(2,6)+4)+weaponDmg(p,slot);
+  let dmg=Math.round(base*ZONE_MULT[zone])+(buffs.bless?2:0)+(buffs.rage?3:0);
+  if(crit){dmg*=2;good('★ КРИТИЧНИЙ УДАР! ★ Праведний гнів Владики спрямовує вашу руку!');if(blocked){dmg=Math.floor(dmg/2);info('Крит пробиває блок, але удар ослаблено.','dim')}}
   const soak=Math.floor(e.armor/2),fin=Math.max(1,dmg-soak);e.hp=Math.max(0,e.hp-fin);
-  good(`${melee?'Ланцюговий меч вгризається в':'Болт-снаряд вибухує всередині'} ${e.name}: ${fin} шкоди (броня поглинула ${soak}).`);
+  good(`${melee?'Ланцюговий меч вгризається в':'Болт-снаряд вибухує всередині'} ${e.name} (${ZONES[zone]}): ${fin} шкоди (броня поглинула ${soak}).`);
+  if(zone===3&&e.hp>0){e.slowed=1;info(`${e.name} шкутильгає — його наступний удар буде менш точним.`,'dim')}
 }
 async function pickTarget(es){const a=es.filter(e=>e.hp>0);if(a.length===1)return a[0];return a[await choose(a.map(e=>`${e.name} (${e.hp}/${e.maxHp})`),'Ціль')]}
+const pickZone=()=>choose([0,1,2,3].map(i=>`${ZONES[i]} — ${ZONE_HINT[i]}`),'Куди бити?');
+async function chooseBlocks(p,buffs){
+  const n=Math.min(3,blocksBase(p)+(buffs.defend?1:0)),last=buffs.lastBlocks;
+  if(last&&last.length===n){if(await choose(['Як минулого раунду: '+zoneNames(last),'Обрати інакше'],'Блок')===0)return [...last]}
+  const chosen=[];
+  while(chosen.length<n){const free=[0,1,2,3].filter(i=>!chosen.includes(i));
+    chosen.push(free[await choose(free.map(i=>ZONES[i]),n===1?'Яку зону прикрити?':`Прикрийте зону (${chosen.length+1}/${n})`)])}
+  return chosen;
+}
 async function pray(p,buffs){
   litany('Літанія Непохитності');
   if(p.faithPool<=0){bad('Слова застрягають у горлі. Запас Віри вичерпано — і порожнеча відгукується шепотом.');addDoubt(p,1);return}
-  addFaith(p,-1);const roll=d(20),total=roll+stat(p,'faith')-doubtPen(p);
-  info(`Молитва: d20=${roll} + Віра − Сумнів = ${total} проти 12`);
-  if(roll===20||total>=12){buffs.bless=3;const h=heal(p,d(6));
-    good('Світло Безсмертного Владики осяває броню! +2 до влучання та шкоди на 3 ходи'+(h?`, рани стуляються (+${h} здоров'я).`:'.'));
+  addFaith(p,-1);const roll=d(20),rank=p.mastery.prayer,total=roll+stat(p,'faith')-doubtPen(p)+rank;
+  info(`Молитва: d20=${roll} + Віра + ранг − Сумнів = ${total} проти 12`);
+  if(roll===20||total>=12){buffs.bless=3+(rank>=4?1:0);const h=heal(p,d(6));
+    good('Світло Безсмертного Владики осяває броню! +2 до влучання та шкоди'+(h?`, рани стуляються (+${h} здоров'я).`:'.'));
     if(roll===20){addFaith(p,2);addDoubt(p,-1);good('★ Дивне знамення! Віра повертається до вас з лихвою.')}}
   else{addDoubt(p,1);bad('Молитва лунає порожньо. Сумнів підіймає голову.')}
 }
@@ -184,11 +307,13 @@ function enemyTurn(p,es,buffs){
   for(const e of es){
     if(e.hp<=0)continue;
     if(e.regen){const g=Math.min(e.regen,e.maxHp-e.hp);if(g){e.hp+=g;info(`${e.name} відновлює ${g} здоров'я: зламані механізми/плоть зростаються.`,'dim')}}
-    const roll=d(20),tn=10+Math.floor(armor(p)/2)+(buffs.defend?3:0),total=roll+e.skill,verb=pick(e.verbs);
-    if(roll===1||(roll!==20&&total<tn)){info(`${e.name} ${verb}, але ви ухиляєтесь/броня тримає (d20=${roll}, ${total} проти ${tn}).`,'dim');continue}
-    let raw=dice(e.dmg[0],e.dmg[1])+e.dmg[2];const crit=roll===20;if(crit)raw*=2;
+    const zone=pickZones(1)[0],roll=d(20),crit=roll===20,tn=10+Math.floor(armor(p)/2)+dodge(p)+(buffs.defend?2:0),total=roll+e.skill-(e.slowed?2:0),verb=pick(e.verbs),blocked=buffs.blocks.includes(zone);
+    e.slowed=0;
+    if(blocked&&!crit){info(`${e.name} ${verb} у ${ZONES[zone]} — ви прикрили цю зону, удар гасне.`,'dim');continue}
+    if(roll===1||(!crit&&total<tn)){info(`${e.name} ${verb} у ${ZONES[zone]}, але ви ухиляєтесь (d20=${roll}, ${total} проти ${tn}).`,'dim');continue}
+    let raw=dice(e.dmg[0],e.dmg[1])+e.dmg[2];if(crit){raw*=2;if(blocked)raw=Math.floor(raw/2)}
     const t=takeDamage(p,raw,buffs.defend?2:0);
-    bad((crit?'★ КРИТИЧНЕ ПОРАНЕННЯ! ':'')+`${e.name} ${verb}: −${t} здоров'я.`);
+    bad((crit?'★ КРИТИЧНЕ ПОРАНЕННЯ! ':'')+`${e.name} ${verb} у ${ZONES[zone]}: −${t} здоров'я.`);
     if(crit&&!buffs.bleed){buffs.bleed=3;bad('Броня пробита — відкрита рана кровоточить (−2/хід, зупиняє ін\'єкція).')}
     if(p.hp<=0)return;
   }
@@ -196,7 +321,7 @@ function enemyTurn(p,es,buffs){
 async function fight(p,es){
   rule('⚔  БІЙ  ⚔','red');
   line('<span class="red bold">Супротивники: '+es.map(e=>esc(e.name)).join(', ')+'</span>');
-  const buffs={bless:0,rage:0,defend:0,bleed:0};let wound=woundLevel(p);
+  const buffs={bless:0,rage:0,defend:0,bleed:0,blocks:[],lastBlocks:null};let wound=woundLevel(p);
   const scary=es.filter(e=>e.fear);
   if(scary.length){warn(`Видовище ${scary[0].name} змушує серце здригнутися…`);const [ok,r]=await faithTest(p);
     info(`Випробування Віри: d20=${r} + Віра ${stat(p,'faith')} проти 12`);
@@ -205,33 +330,38 @@ async function fight(p,es){
   let rnd=1;
   for(;;){
     if(p.doubt>=10)throw new Fell();
-    blank();line('<b>— Раунд '+rnd+' —</b>');
-    line(es.filter(e=>e.hp>0).map(e=>esc(e.name)+' '+bar(e.hp,e.maxHp,8,'r')).join(' · '));
+    rule('Раунд '+rnd,'red');
+    for(const e of es)if(e.hp>0)e.blockZones=pickZones(e.blocks);
+    for(const e of es.filter(x=>x.hp>0))line('  <span class="red">◆</span> '+esc(e.name)+'  '+bar(e.hp,e.maxHp,8,'r')+'  <span class="dim">прикриває зон: '+e.blocks+'</span>');
     showStatus(p);
     const fl=[];if(buffs.bless)fl.push('Благословення '+buffs.bless);if(buffs.rage)fl.push('Багряна лють '+buffs.rage);if(buffs.bleed)fl.push('Кровотеча '+buffs.bleed);if(woundPen(p))fl.push('Рани: −'+woundPen(p)+' до влучання');
     if(fl.length)info('Стан: '+fl.join(' · '),'yellow');
     if(p.doubt>=5&&Math.random()<0.25){await temptation(p,buffs);if(p.doubt>=10)throw new Fell()}
-    buffs.defend=0;let acted=false;
-    while(!acted){
+    buffs.defend=0;let action=null;
+    while(!action){
       const ammo=p.inv.bolt_ammo||0,gr=p.inv.grenade||0,med=p.inv.medkit||0;
       const c=await choose([
-        `Болтерна черга (2 набої; є ${ammo}) — d20, шкода 2d6+4`,
-        'Ланцюговий меч — d20 +1, шкода 2d6+Сила/2+2',
-        `Осколкова граната (є ${gr}) — 3d6 усім ворогам`,
+        `Болтерна черга (2 набої; є ${ammo}) — ціль і зона на вибір`,
+        'Ланцюговий меч — ціль і зона на вибір',
+        `Осколкова граната (є ${gr}) — 3d6 усім ворогам, зони не важливі`,
         `Медична ін'єкція (є ${med}) — лікує, зупиняє кровотечу`,
         `Молитва (запас Віри ${p.faithPool}) — d20+Віра проти 12`,
-        'Бойова стійка — +3 до захисту, +2 поглинання'],'Ваша дія');
-      if(c===0){if(ammo<2){bad('Магазин порожній. Оберіть інше.');continue}p.inv.bolt_ammo-=2;attack(p,buffs,await pickTarget(es),false)}
-      else if(c===1)attack(p,buffs,await pickTarget(es),true);
-      else if(c===2){if(!useItem(p,'grenade')){bad('Гранат немає.');continue}
-        line('<b>Ви вириваєте чеку й жбурляєте гранату у натовп!</b>');
-        for(const e of es.filter(x=>x.hp>0)){const dm=Math.max(1,dice(3,6)-Math.floor(e.armor/2));e.hp=Math.max(0,e.hp-dm);good(`Вибух шматує ${e.name}: ${dm} шкоди.`)}}
-      else if(c===3){if(!useItem(p,'medkit')){bad("Ін'єкцій немає.");continue}
-        const h=heal(p,10+d(6)+Math.floor(stat(p,'endurance')/2));buffs.bleed=0;good(`Бойові стимулятори вливаються в кров: +${h} здоров'я, кровотеча зупинена.`)}
-      else if(c===4)await pray(p,buffs);
-      else{buffs.defend=1;info('Ви стаєте за щитом броні, зустрічаючи удари на бронеплитах.')}
-      acted=true;
+        'Бойова стійка — +1 зона блоку, +2 поглинання шкоди'],'Ваша дія');
+      if(c<2){if(c===0&&ammo<2){bad('Магазин порожній. Оберіть інше.');continue}const t=await pickTarget(es);action=[c,t,await pickZone()]}
+      else if(c===2&&gr<1)bad('Гранат немає.');
+      else if(c===3&&med<1)bad("Ін'єкцій немає.");
+      else action=[c,null,null];
     }
+    const kind=action[0];if(kind===5)buffs.defend=1;
+    const blocks=await chooseBlocks(p,buffs);buffs.blocks=blocks;buffs.lastBlocks=blocks;blank();
+    if(kind===0){p.inv.bolt_ammo-=2;attack(p,buffs,action[1],false,action[2])}
+    else if(kind===1)attack(p,buffs,action[1],true,action[2]);
+    else if(kind===2){useItem(p,'grenade');line('<b>Ви вириваєте чеку й жбурляєте гранату у натовп!</b>');
+      for(const e of es.filter(x=>x.hp>0)){const dm=Math.max(1,dice(3,6)+2*p.mastery.grenade-Math.floor(e.armor/2));e.hp=Math.max(0,e.hp-dm);good(`Вибух шматує ${e.name}: ${dm} шкоди.`)}}
+    else if(kind===3){useItem(p,'medkit');const h=heal(p,10+d(6)+Math.floor(stat(p,'endurance')/2)+2*p.mastery.medic);buffs.bleed=0;good(`Бойові стимулятори вливаються в кров: +${h} здоров'я, кровотеча зупинена.`)}
+    else if(kind===4)await pray(p,buffs);
+    else info('Ви стаєте за щитом броні, прикриваючи: '+zoneNames(blocks)+'.');
+    if(kind!==5)info('Ваш блок: '+zoneNames(blocks),'dim');
     for(const e of es)if(e.hp<=0&&e.alive){e.alive=false;p.kills++;good(`✠ ${e.name} падає. Хвала Безсмертному Владиці.`)}
     if(!es.some(e=>e.hp>0))break;
     blank();enemyTurn(p,es,buffs);
@@ -243,26 +373,52 @@ async function fight(p,es){
   }
   rule('ПЕРЕМОГА','green');
   if(p.doubt<5){addFaith(p,1);good('Перемога зміцнює Віру (+1).')}
+  return es;
 }
 
 // ============================ СТАН ГРИ ============================
 const DEFAULT_FLAGS={mercy:0,duty:0,civilians_saved:false,commander_pleased:false,commander_displeased:false,lira_ally:false,prophet_betrayed:false,chaos_gifts:0,artifact_used:false,weak_point_known:false};
-let G=null; // {player,mission,step,flags,finished}
+let G=null; // {player,mission,step,flags,finished,sparsLeft}
+const tier=()=>Math.min(G.mission,2);
+function reward(defeated){
+  const p=G.player,cr=defeated.reduce((s,e)=>s+(e.credits||0),0);
+  if(cr){p.credits+=cr;line('<span class="yellow">Здобич: +'+cr+' кр. (разом '+p.credits+')</span>')}
+  gainXp(p,defeated.reduce((s,e)=>s+(e.xp||0),0));
+}
 async function gfight(...es){
-  const group=es.map(e=>typeof e==='string'?makeEnemy(e):e);
-  await fight(G.player,group);
+  const group=es.map(e=>typeof e==='string'?makeEnemy(e,tier()):e);
+  const defeated=await fight(G.player,group);
   const p=G.player,got=heal(p,Math.max(4,Math.floor(maxHp(p)/3)));
   info(`Генетичні імпланти зшивають рани: +${got} здоров'я.`,'green');
+  reward(defeated);
+  if(pendingPoints(p))warn('★ Є нерозподілені очки! Відкрийте «Розвиток героя» на привалі.');
   await pause();
+}
+async function spar(){
+  const p=G.player;
+  if(G.sparsLeft<=0){warn('Полігон закрито до наступного етапу походу — сервітори на перезарядці.');return}
+  const c=await choose(['Сервітор-манекен — легкий (менше досвіду)','Бойовий сервітор — рівний бій','Вартовий-інструктор — важкий (більше досвіду та кредитів)','Назад'],`Полігон (спроб до наступного етапу: ${G.sparsLeft})`);
+  if(c===3)return;
+  G.sparsLeft--;
+  try{reward(await fight(p,[makeTrainer(p.level,c)]))}
+  catch(e){if(e instanceof Died){p.hp=Math.max(1,Math.floor(maxHp(p)/4));warn('Вас «вбили» на тренуванні. Апотекарій заклеює вам ребра, нічого серйозного.')}else throw e}
 }
 function gainRelic(k){G.player.relics.includes(k)||G.player.relics.push(k);good(`Здобуто реліквію: ${RELICS[k].name} (${RELICS[k].desc}).`)}
 
 // ============================ ЗБЕРЕЖЕННЯ ============================
 const SAVE_PREFIX='sapphire_save_';
-function serialize(){return {version:1,savedAt:new Date().toISOString().slice(0,19).replace('T',' '),player:G.player,mission:G.mission,step:G.step,flags:G.flags}}
+function serialize(){return {version:2,savedAt:new Date().toISOString().slice(0,19).replace('T',' '),player:G.player,mission:G.mission,step:G.step,flags:G.flags}}
+function migrate(p){ // збереження версії 1 (до системи прокачки) доповнюємо
+  for(const k in STAT_LABELS)if(p.stats[k]===undefined)p.stats[k]=3;
+  if(p.xp===undefined)p.xp=XP_TABLE[Math.min(p.level,MAX_LEVEL)-1];
+  p.credits=p.credits||0;p.statPoints=p.statPoints||0;p.skillPoints=p.skillPoints||0;
+  p.mastery={...defaultMastery(),...(p.mastery||{})};p.gear={...START_GEAR,...(p.gear||{})};
+  p.owned=Array.from(new Set([...(p.owned||[]),...Object.values(START_GEAR)]));
+}
 function validate(s){
-  if(!s||s.version!==1||!s.player||typeof s.mission!=='number'||typeof s.step!=='number'||!s.flags)throw new Error('Невідомий формат збереження');
-  const p=s.player;for(const k in STAT_LABELS)if(typeof p.stats?.[k]!=='number')throw new Error('Пошкоджені характеристики');
+  if(!s||(s.version!==1&&s.version!==2)||!s.player||typeof s.mission!=='number'||typeof s.step!=='number'||!s.flags)throw new Error('Невідомий формат збереження');
+  const p=s.player;if(!p.stats)throw new Error('Пошкоджені характеристики');migrate(p);for(const k in STAT_LABELS)if(typeof p.stats[k]!=='number')throw new Error('Пошкоджені характеристики');
+  for(const g of [...Object.values(p.gear),...p.owned])if(!GEAR[g])throw new Error('Невідоме спорядження');
   for(const r of p.relics||[])if(!RELICS[r])throw new Error('Невідома реліквія');
   if(typeof p.hp!=='number'||typeof p.faithPool!=='number'||!p.inv)throw new Error('Пошкоджені дані героя');
   return s;
@@ -270,7 +426,7 @@ function validate(s){
 function storeSave(slot,obj){try{localStorage.setItem(SAVE_PREFIX+slot,JSON.stringify(obj));return true}catch(e){return false}}
 function listSaves(){const r=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(SAVE_PREFIX)){try{r.push([k.slice(SAVE_PREFIX.length),validate(JSON.parse(localStorage.getItem(k)))])}catch(e){}}}}catch(e){}
   return r.sort((a,b)=>b[1].savedAt.localeCompare(a[1].savedAt))}
-function fromSave(s){G={player:s.player,mission:s.mission,step:s.step,flags:{...DEFAULT_FLAGS,...s.flags},finished:false}}
+function fromSave(s){G={player:s.player,mission:s.mission,step:s.step,flags:{...DEFAULT_FLAGS,...s.flags},finished:false,sparsLeft:2}}
 function showExport(){
   const txt=btoa(unescape(encodeURIComponent(JSON.stringify(serialize()))));
   return new Promise(res=>{
@@ -363,14 +519,15 @@ function showScene(id){
 
 // ============================ СЮЖЕТ ============================
 function banner(t,s){line('═'.repeat(48),'center blue bold');line(esc(t),'center blue bold');line(esc(s),'center blue ital');line('═'.repeat(48),'center blue bold')}
-async function debrief(supply=true){
+async function debrief(supply=true,xp=60,credits=40){
   const p=G.player;rule('ПІСЛЯ БОЮ: Покаяння та Звіт','green');
   p.hp=maxHp(p);addFaith(p,3);addDoubt(p,-3);good('Апотекарії залатали броню, капелан приймає сповідь. Здоров\'я відновлено, Віра +3, Сумнів −3.');
   if(supply){addItem(p,'bolt_ammo',12);addItem(p,'grenade',1);addItem(p,'medkit',1);good('Поповнення: +12 набоїв, +1 граната, +1 ін\'єкція.')}
   else warn('Командор мовчить. Квартирмейстер відмовляє у поповненні — «за наказом».');
-  p.level++;line(`<b>Ви здобули новий ранг. Рівень ${p.level}: макс. здоров'я зросло.</b>`);
-  const keys=Object.keys(STAT_LABELS).filter(k=>p.stats[k]<STAT_CAP);
-  if(keys.length){const i=await choose(keys.map(k=>`${STAT_LABELS[k]} (${p.stats[k]} → ${p.stats[k]+1})`),'Яку чесноту загартувати?');p.stats[keys[i]]++;good(`${STAT_LABELS[keys[i]]} зростає.`)}
+  p.credits+=credits;line('<span class="yellow">Винагорода ордену: +'+credits+' кр. (разом '+p.credits+')</span>');
+  gainXp(p,xp);
+  if(pendingPoints(p)){line('<b>Час розподілити здобуті очки, а також відвідати Квартирмейстера.</b>');await developMenu(p)}
+  if(await choose(['Відвідати Квартирмейстера','Рушати далі'],'Перед відбуттям')===0)await shopMenu(p);
   p.hp=maxHp(p);await pause();
 }
 const MISSIONS=[
@@ -396,7 +553,7 @@ async function(){rule('МОРАЛЬНИЙ ВИБІР: Міст Скорботи'
     warn('Командор Валеріан записує у звіті догану за порушення наказу.')}},
 async function(){narrate('Над вузлом зв\'язку вишикувався бастіон із брухту. На його вершині — велетень у броні з кісток і заліза. Воєвода Горлаш Кістоламач підіймає кігтя-різака й ревом скликає орду.');
   say('Горлаш Кістоламач','Синя бляшанка! Я зроблю з тебе дзвіночок!','green');await gfight('ork_boss','ork_grunt');litany('Слава Безсмертному Владиці — Гелікс-9 вистояв')},
-async function(){await debrief(!G.flags.commander_displeased)},
+async function(){await debrief(!G.flags.commander_displeased,60,40)},
 ]},
 {faction:'cult',art:['silent-bells','silent-bells','silent-bells','whisper-altar','crimson-priest','field-rest'],steps:[
 async function(){banner('МІСІЯ II','ШЕПІТ МОВЧАЗНИХ ДЗВОНІВ');
@@ -423,7 +580,7 @@ async function(){rule('СПОКУСА: Вівтар Шепоту','red');
 async function(){narrate('Дзвіниця. На вершині, серед мовчазних дзвонів, стоїть жрець Багряного Шепоту. Він цілує повітря й шепоче слова, що розпорошують розум. Двоє культистів-охоронців ставлять між вами спини.');
   say('Жрець Багряного Шепоту','Ти прийшов, щоб убити мене? Але ти вже мій, лицарю. Слухай, як дзвонять твої сумніви…','red');
   await gfight('cult_priest','cultist','cultist');litany('Дзвони замовкли. Хай спочиває їхній прах')},
-async function(){await debrief()},
+async function(){await debrief(true,80,60)},
 ]},
 {faction:'mech',art:['eternal-tomb','eternal-tomb','eternal-console','eternal-tomb','ancient-guardian','epilogue'],steps:[
 async function(){banner('МІСІЯ III','ПРОБУДЖЕННЯ ВІЧНИХ');
@@ -441,7 +598,7 @@ async function(){rule('МОРАЛЬНИЙ ВИБІР: Консоль Вічни�
   else{f.mercy++;f.weak_point_known=true;say('Ліра','Я бачу це! Схеми Вічних! Його серцевий кристал вразливий із-під лівого плеча, а відновлення прив\'язане до консолі. Я зірву їх!','green');good('Ліра розриває канали відновлення. Страж більше не зможе зцілюватись, а броня ослабла в уразливому місці.')}},
 async function(){narrate('Тунелі гробниці оживають: зі стін сиплються скарабеї-жнеці, і їхній шурхіт — наче тисяча стривожених лез. Позаду стоїть механічний мрець.');await gfight('mech_scarab','mech_scarab','mech_scarab','mech_dead')},
 async function(){narrate('Серце Гробниці. На золотому троні сидить Давній Страж Некрополя — заввишки утричі більший за вас. Його серп рухається повільно, наче сам час. Очі розкриваються: «ВИ… НЕ… ПРОЙДЕТЕ».');
-  const f=G.flags,g=makeEnemy('mech_guardian');
+  const f=G.flags,g=makeEnemy('mech_guardian',tier());
   if(f.weak_point_known){g.armor=3;g.regen=0;good('Слабке місце, виявлене Лірою, робить Стража вразливим: броня та відновлення зламані.')}
   else if(f.artifact_used){g.hp=g.maxHp=Math.floor(g.maxHp*.7);g.regen=1;warn('Підкорений протокол послабив Стража, але ціна була високою.')}
   await gfight(g)},
@@ -462,13 +619,16 @@ async function pauseMenu(){
   storeSave('autosave',serialize());
   for(;;){
     blank();showStatus(G.player);
-    const c=await choose(['Рушити далі','Лист персонажа та спорядження',"Ін'єкція (лікування)",'Зберегти гру','Скопіювати збереження текстом','Вийти до головного меню'],'Привал');
     const p=G.player;
+    const c=await choose(['Рушити далі','Лист персонажа та спорядження',`Розвиток героя (очки: ${p.statPoints}/${p.skillPoints})`+(pendingPoints(p)?' ★':''),'Квартирмейстер (магазин)','Полігон (тренувальний бій)',"Ін'єкція (лікування)",'Зберегти гру','Скопіювати збереження текстом','Вийти до головного меню'],'Привал');
     if(c===0)return;
     if(c===1)showSheet(p);
-    else if(c===2){if(p.hp>=maxHp(p))info('Ви цілком здорові.');else if(useItem(p,'medkit'))good(`Ін'єкція: +${heal(p,12+Math.floor(stat(p,'endurance')/2))} здоров'я.`);else bad("Ін'єкцій не лишилось.")}
-    else if(c===3){const slot=await askText('Назва слоту','slot1');if(storeSave(slot,serialize()))good('Збережено: '+slot);else bad('Браузер не дозволяє зберігати тут. Скористайтеся копіюванням тексту.')}
-    else if(c===4)await showExport();
+    else if(c===2)await developMenu(p);
+    else if(c===3)await shopMenu(p);
+    else if(c===4)await spar();
+    else if(c===5){if(p.hp>=maxHp(p))info('Ви цілком здорові.');else if(useItem(p,'medkit'))good(`Ін'єкція: +${heal(p,12+Math.floor(stat(p,'endurance')/2)+2*p.mastery.medic)} здоров'я.`);else bad("Ін'єкцій не лишилось.")}
+    else if(c===6){const slot=await askText('Назва слоту','slot1');if(storeSave(slot,serialize()))good('Збережено: '+slot);else bad('Браузер не дозволяє зберігати тут. Скористайтеся копіюванням тексту.')}
+    else if(c===7)await showExport();
     else if(await confirmQ('Вийти? Незбережений прогрес (окрім автозбереження) буде втрачено'))throw new Quit();
   }
 }
@@ -476,7 +636,7 @@ async function run(){
   while(G.mission<MISSIONS.length&&!G.finished){
     const m=MISSIONS[G.mission];
     while(G.step<m.steps.length&&!G.finished){
-      await pauseMenu();showScene(m.art[G.step]);await m.steps[G.step]();G.step++;
+      G.sparsLeft=2;await pauseMenu();showScene(m.art[G.step]);await m.steps[G.step]();G.step++;
       if(G.step>0&&G.step<m.steps.length-1&&Math.random()<.4&&!G.finished)await randomEvent(m.faction);
     }
     if(G.finished)break;G.mission++;G.step=0;
@@ -507,12 +667,12 @@ function showBanner(){
 async function createCharacter(){
   rule('ПОСВЯТА В ЛИЦАРІ','');
   const name=(await askText("Ім'я брата-лицаря",'Аврелій')).slice(0,30);
-  const presets=[['Штурмовик (Сила 6, Витр. 5, Вміння 3, Віра 3)',{strength:6,endurance:5,skill:3,faith:3}],
-   ['Стрілець (Сила 3, Витр. 4, Вміння 6, Віра 4)',{strength:3,endurance:4,skill:6,faith:4}],
-   ['Воїн-ревнитель (Сила 4, Витр. 4, Вміння 3, Віра 6)',{strength:4,endurance:4,skill:3,faith:6}],
+  const presets=[['Штурмовик (Сила 6, Витрив. 5, решта по 3)',{strength:6,agility:3,intuition:3,endurance:5,skill:3,faith:3}],
+   ['Стрілець (Вміння 6, Спритн. 4, Інтуїція 4, решта по 3)',{strength:3,agility:4,intuition:4,endurance:3,skill:6,faith:3}],
+   ['Воїн-ревнитель (Віра 6, Сила 4, Витрив. 4, решта по 3)',{strength:4,agility:3,intuition:3,endurance:4,skill:3,faith:6}],
    ['Свій розподіл (по 3 + 5 очок)',null]];
   const c=await choose(presets.map(p=>p[0]),'Обітниця');let stats=presets[c][1];
-  if(!stats){stats={strength:3,endurance:3,skill:3,faith:3};let left=5;
+  if(!stats){stats={strength:3,agility:3,intuition:3,endurance:3,skill:3,faith:3};let left=5;
     while(left>0){const ks=Object.keys(STAT_LABELS),i=await choose(ks.map(k=>`${STAT_LABELS[k]}: ${stats[k]}`),`Додати очко (лишилось ${left})`);
       if(stats[ks[i]]>=8){bad('Максимум на старті — 8.');continue}stats[ks[i]]++;left--}}
   const p=newChar(name,stats);good(`Брат ${name}, у сині лати одягнений, готовий до служби.`);showSheet(p);await pause();return p;
@@ -530,7 +690,7 @@ async function main(){
     showBanner();
     const c=await choose(['Нова гра','Завантажити гру'],'Головне меню');
     try{
-      if(c===0){const p=await createCharacter();G={player:p,mission:0,step:0,flags:{...DEFAULT_FLAGS},finished:false};await play()}
+      if(c===0){const p=await createCharacter();G={player:p,mission:0,step:0,flags:{...DEFAULT_FLAGS},finished:false,sparsLeft:2};await play()}
       else if(await loadMenu())await play();
     }catch(e){if(!(e instanceof Quit)){console.error(e);bad('Помилка: '+e.message);await pause()}}
   }
