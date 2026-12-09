@@ -40,7 +40,19 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.
 #hero-cap .gl{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 #hero-cap .gq{font-size:12px}
 #hero-cap .t1{border-color:#7e8aa6}.t1 .gq{color:#9aa6c0}.t2{border-color:#5fd18a}.t2 .gq{color:#5fd18a}.t3{border-color:#5aa0ff}.t3 .gq{color:#7db4ff}.t4{border-color:#ecc477}.t4 .gq{color:#ecc477}
-#hero-cap .relics{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}#hero-cap .chip{border:1px solid #43618d;border-radius:99px;padding:1px 8px;font-size:11px;color:#c2d9fa;background:#0d1a36}
+.relic-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:6px;margin:8px 0;white-space:normal}
+.relic-card{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:4px 8px 4px 4px;border:1px solid #3e4b63;border-left-color:#b38f59;border-radius:6px;background:linear-gradient(116deg,#222a3b,#0c1424 76%);line-height:1.3;white-space:normal}
+.relic-card img{display:block;width:52px;height:46px;object-fit:contain;padding:3px;background:radial-gradient(ellipse,#344360,#0d1527 75%);border-radius:4px}
+.relic-card .relic-copy{display:grid;min-width:0;color:#e7edf7;font-size:.88em;overflow-wrap:anywhere}
+.relic-card .relic-bonus{color:#ddbb82;font-size:.9em}
+.relic-reward{max-width:340px;margin:6px 0}.relic-reward .relic-card{border-color:#8e744c}
+#hero-cap .relic-gallery{grid-template-columns:1fr;margin:7px 0}
+@media(max-width:860px){
+  #hero-cap .relic-gallery{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+  #hero-cap .relic-card{display:block;position:relative;padding:1px}
+  #hero-cap .relic-card img{width:29px;height:26px;padding:2px}
+  #hero-cap .relic-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 #hero-cap .hstat{margin-top:6px;font-size:12px}
 @media(max-width:860px){#layout{flex-direction:column}#app{height:auto;flex:1 1 0;min-height:0}#hero{display:contents}#hero-wrap{order:-1;flex:none;width:auto;max-height:34vh;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;border-bottom:1px solid var(--line);padding:6px 12px;background:#070d1b}#hero h3{display:none}#hero-art{width:96px;flex:none}#hero-cap{flex:1;min-width:180px;margin:0;font-size:12px}#hero-cap .gi{margin:2px 0}#panel{order:1;max-height:42vh;padding:10px 16px 14px}}
 #stage{flex:none;margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 16px;background:#070d1b;border-bottom:1px solid var(--line)}#stage[hidden]{display:none}
@@ -238,7 +250,7 @@ function showSheet(p){
   line('<b>Майстерність:</b> '+(Object.keys(p.mastery).filter(k=>p.mastery[k]).map(k=>esc(SKILLS[k][0])+' '+p.mastery[k]).join(', ')||'поки що немає'));
   for(const sl in SLOT_LABELS){const g=GEAR[p.gear[sl]];line('<b>'+SLOT_LABELS[sl]+':</b> '+esc(g.name)+' ('+esc(describeBonus(g.bonus))+')')}
   line('<b>Припаси:</b> '+Object.keys(p.inv).map(k=>ITEM_NAMES[k]+': '+p.inv[k]).join(', '));
-  if(p.relics.length)line('<b>Реліквії:</b> '+p.relics.map(r=>esc(RELICS[r].name)+' ('+RELICS[r].desc+')').join('; '));
+  if(p.relics.length)line('<b>Реліквії</b>'+relicGallery(p.relics));
 }
 
 // ============================ ОБРАЗ ГЕРОЯ ============================
@@ -266,11 +278,16 @@ function heroEffects(p,wounds,doubt){
     ${doubt===2?`<path d="M280 69l15 11 24 10" fill="none" stroke="#ff6b71" stroke-width="4" filter="url(#heroStateGlow)"/><path d="M278 198l13 10-6 11 14 9m46-14-8 11 12 9-7 13" fill="none" stroke="#e35c74" stroke-width="2.5" opacity=".9"/>`:''}
   </svg>`;
 }
+function relicCard(key){
+  const {name,desc}=RELICS[key];
+  return `<div class="relic-card" title="${esc(name)} · ${esc(desc)}"><img src="art/relic-${key}.webp" alt="" decoding="async"><div class="relic-copy"><b>${esc(name)}</b><span class="relic-bonus">${esc(desc)}</span></div></div>`;
+}
+const relicGallery=keys=>`<div class="relic-gallery">${keys.map(relicCard).join('')}</div>`;
 function heroCaption(p){
   const rows=['armor','bolter','blade'].map(sl=>{const k=p.gear[sl],t=tierOf(k);
     return `<div class="gi t${t}"><img class="gear-icon${sl==='armor'?' armor-icon':''}" src="${heroGearArt(sl,t)}" alt="" decoding="async"><div class="gear-copy"><span class="gl">${SLOT_LABELS[sl]}</span><b>${esc(GEAR[k].name)}</b><span class="gq">${'★'.repeat(t)}${'☆'.repeat(4-t)} ${TIER_NAMES[t-1]}</span></div></div>`}).join('');
   const mobileWeapons=['bolter','blade'].map(sl=>`<img class="gear-icon" src="${heroGearArt(sl,tierOf(p.gear[sl]))}" alt="${esc(GEAR[p.gear[sl]].name)}" decoding="async">`).join('');
-  const rel=p.relics.length?'<div class="relics">'+p.relics.map(r=>`<span class="chip" title="${esc(RELICS[r].desc)}">${esc(RELICS[r].name)}</span>`).join('')+'</div>':'';
+  const rel=p.relics.length?relicGallery(p.relics):'';
   return `<div class="hname">${esc(p.name)}<span class="dim"> · рівень ${p.level}</span></div><div class="hero-loadout">${mobileWeapons}</div>${rows}${rel}<div class="hstat dim">Броня ${armor(p)} · блок зон ${blocksBase(p)}</div>`;
 }
 let heroKey='',heroGear='';
@@ -501,7 +518,11 @@ async function spar(){
   try{reward(await fight(p,[makeTrainer(p.level,c)]))}
   catch(e){if(e instanceof Died){p.hp=Math.max(1,Math.floor(maxHp(p)/4));warn('Вас «вбили» на тренуванні. Апотекарій заклеює вам ребра, нічого серйозного.')}else throw e}
 }
-function gainRelic(k){G.player.relics.includes(k)||G.player.relics.push(k);renderHero(G.player);good(`Здобуто реліквію: ${RELICS[k].name} (${RELICS[k].desc}).`)}
+function gainRelic(k){
+  if(!G.player.relics.includes(k))G.player.relics.push(k);
+  renderHero(G.player);
+  line('<div class="relic-reward"><b class="green">Здобуто реліквію</b>'+relicCard(k)+'</div>');
+}
 
 // ============================ ЗБЕРЕЖЕННЯ ============================
 const SAVE_PREFIX='sapphire_save_';
