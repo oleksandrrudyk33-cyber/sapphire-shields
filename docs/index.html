@@ -56,6 +56,9 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.
 #hero-cap .hstat{margin-top:6px;font-size:12px}
 @media(max-width:860px){#layout{flex-direction:column}#app{height:auto;flex:1 1 0;min-height:0}#hero{display:contents}#hero-wrap{order:-1;flex:none;width:auto;max-height:34vh;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;border-bottom:1px solid var(--line);padding:6px 12px;background:#070d1b}#hero h3{display:none}#hero-art{width:96px;flex:none}#hero-cap{flex:1;min-width:180px;margin:0;font-size:12px}#hero-cap .gi{margin:2px 0}#panel{order:1;max-height:42vh;padding:10px 16px 14px}}
 #stage{flex:none;margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 16px;background:#070d1b;border-bottom:1px solid var(--line)}#stage[hidden]{display:none}
+.side-art{max-width:360px;margin:8px 0 12px;overflow:hidden;border:1px solid #304969;border-radius:7px;background:#0a1226}
+.side-art img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.side-art figcaption{padding:5px 9px;color:#c2d9fa;font-size:.85em}
 #stage img{display:block;flex:none;height:clamp(110px,30vh,300px);width:auto;max-width:100%;aspect-ratio:3/2;object-fit:contain;border:1px solid #304969;border-radius:8px;background:#0a1226}#stage figcaption{color:#c2d9fa;font-size:.8em;min-width:0}
 @media(max-width:860px){#stage{padding:6px 12px}#stage img{height:clamp(70px,17vh,150px)}#hero-wrap{max-height:none}#hero-art{width:64px}#hero-cap .gi{display:none}#hero-cap .gi:first-of-type{display:none}#panel{max-height:36vh}}
 #out{flex:1;overflow-y:auto;padding:16px 16px 8px}
@@ -675,8 +678,9 @@ const FACTION_EVENTS={
    if(ok){addFaith(p,2);addDoubt(p,-1);good('Ви відповідаєте літанією. Віра +2, Сумнів −1.')}else{addDoubt(p,2);bad('Голос лишається в голові. Сумнів +2.')}}],
 };
 async function randomEvent(faction){
-  const location={ork:'ash-city',cult:'silent-bells',mech:'eternal-tomb',renegade:'lost-company',station:'dead-station',plague:'plague-fields',inq:'inq-crypt',chaos:'black-sun'}[faction];
-  if(Math.random()<.3){showScene(location);rule('ПОДІЯ: ЗАСІДКА!','red');narrate('Тиша виявляється оманливою — з руїн виринають тіні!');
+  const {art}=MISSIONS[G.mission];
+  const location=art[0];
+  if(Math.random()<.3){showScene(art[1]);rule('ПОДІЯ: ЗАСІДКА!','red');narrate('Тиша виявляється оманливою — з руїн виринають тіні!');
     const pool={ork:['ork_grunt','ork_grunt'],cult:['cultist','cultist'],mech:['mech_scarab','mech_scarab','mech_scarab'],renegade:['renegade','renegade'],station:['drone','drone','drone'],plague:['plague_zombie','plague_zombie'],inq:['warp_hound','warp_hound'],chaos:['cultist','warp_hound','warp_hound']};await gfight(...pool[faction])}
   else{
     const event=pick(EVENTS.concat(FACTION_EVENTS[faction]||[]));
@@ -699,26 +703,62 @@ const SCENE_ART={
   "eternal-console": ["Консоль Вічних","Зелені й золоті кристали висять над консоллю в залі з чорного металу."],
   "field-rest": ["Привал","Лицар у синіх латах відпочиває при свічках біля щита та спорядження."],
   "fallen-knight": ["Полеглий щит","Порожній шолом та щит із гербом ордену лежать серед попелу."],
-  "lost-company": ["Кроас-Мінор","Руїни бастіону загубленої роти.","ash-city"],
-  "dead-station": ["Станція «Аргус»","Мертві коридори орбітальної станції.","eternal-tomb"],
-  "station-core": ["Розум Станції","Серце станції, де блимають сотні очей-моніторів.","ancient-guardian"],
-  "bone-desert": ["Пустеля Черепів","Дикуни виходять із диму серед гір брухту.","ash-city"],
-  "urgash": ["Урґаш Трощило","Орчий вождь на машині з черепів.","scrap-warlord"],
-  "inq-crypt": ["Крипти Інквізиції","Вівтар у криптах, де зберігаються докази.","whisper-altar"],
-  "inq-heretic": ["Архієретик Феодор","Сліпий жрець у багряному світлі.","crimson-priest"],
-  "plague-fields": ["Чумні Поля","Опале село під гниючою мрякою.","silent-bells"],
-  "plague-lord": ["Лорд Мору","Вежа зі сплавлених тіл.","ancient-guardian"],
-  "black-sun": ["Берег Чорного Сонця","Чорне скло та руїни ковчега.","bridge-of-sorrow"],
-  "kasian-fortress": ["Фортеця Касіана","Башти з чорного скла під чорним сонцем.","eternal-console"]
+  "lost-company": ["Кроас-Мінор","Руїни бастіону загубленої роти."],
+  "lost-mess": ["Покинута їдальня","Руїни їдальні, де ховаються вцілілі."],
+  "vale-chapel": ["Каплиця Вейла","Сержант Вейл біля колони в каплиці."],
+  "orso-bastion": ["Центуріон Орсо","Орсо в потертих латах над бастіоном роти."],
+  "dead-station": ["Станція «Аргус»","Покинута станція дрейфує над планетою."],
+  "argus-hangar": ["Ангари «Аргуса»","Дрони й сервітор у вантажному коридорі."],
+  "argus-cryo": ["Кріо-відсік та реактор","Холодні кріокапсули й розпечений реактор."],
+  "station-core": ["Розум Станції","Машинне ядро серед екранів у формі очей."],
+  "bone-desert": ["Пустеля Черепів","Пилові хребти Скальду й місто на горизонті."],
+  "skald-convoy": ["Валка Скальду","Зеленошкірі й валка машин у пиловій бурі."],
+  "skald-prisoners": ["Табір полонених","Освітлені клітки з цивільними серед брухту."],
+  "urgash": ["Урґаш Трощило","Вождь зеленошкірих височіє над бойовою машиною."],
+  "inq-crypt": ["Крипти Інквізиції","Сходи монастиря ведуть до підземних сховищ."],
+  "inq-hounds": ["Гончаки й ревнителі","Варп-гончаки та ревнителі в темному коридорі."],
+  "malachi-cell": ["Камера Малахія","Малахій за ґратами камери при свічці."],
+  "inq-heretic": ["Архієретик Феодор","Феодор Сліпий перед вівтарем у багряному світлі."],
+  "plague-fields": ["Чумні Поля","Затоплені поля й покинуті хатини Орлану."],
+  "orlan-mire": ["Болота Орлану","Чумоносці під пошарпаним прапором серед мряки."],
+  "ovrag-village": ["Село Овраг","Мешканці й польові медики біля укриття."],
+  "plague-lord": ["Лорд Мору","Лорд Мору в пошарпаних латах серед туману."],
+  "black-sun": ["Берег Чорного Сонця","Обсидіановий берег Ізміра під затемненням."],
+  "obsidian-knights": ["Чорні лицарі Ізміра","Почорнілі лати лицарів відбиваються в обсидіані."],
+  "refugee-ark": ["Ковчег утікачів","Ковчег із теплими вікнами серед прибережних руїн."],
+  "valerian-return": ["Командор Валеріан","Валеріан у сапфірових латах біля зруйнованої брами."],
+  "kasian-fortress": ["Фортеця Касіана","Вежі з чорного скла над скелястим хребтом."],
+  "kasian-gate": ["Остання варта","Двоє колишніх братів у почорнілих латах біля брами."],
+  "last-confession": ["Остання сповідь","Лавка, свічки й герб ордену в каплиці."],
+  "kasian-morn": ["Касіан Морн","Касіан у почорнілій броні на обсидіановому троні."],
+  "quest-kroas": ["Щоденник Кроаса","Щоденник, уривки та тріснутий щит у ніші."],
+  "quest-archive": ["Кристали архіву","Сині кристали пам’яті над архівною консоллю."],
+  "quest-garrek": ["Гаррек","Контрабандист біля перев’язаного ящика."],
+  "quest-mara": ["Мара","Мара малює сапфірового лицаря при світлі ліхтаря."]
 };
 function showScene(id){
   // Візуал поточного етапу закріплений над сіткою (не прокручується); зображення цілком у кадрі
-  const [caption,description,file]=SCENE_ART[id];
+  const [caption,description]=SCENE_ART[id];
   const st=document.getElementById('stage'),img=document.getElementById('stage-img');
   img.onerror=()=>{st.hidden=true};
-  img.src='art/'+(file||id)+'.jpg';img.alt=description;
+  img.src='art/'+id+'.jpg';img.alt=description;
   document.getElementById('stage-cap').textContent=caption;
   st.hidden=false;
+}
+
+function showSideArt(id){
+  const [caption,description]=SCENE_ART[id];
+  const figure=document.createElement('figure');
+  figure.className='side-art';
+  const img=document.createElement('img');
+  img.src='art/'+id+'.jpg';
+  img.alt=description;
+  img.decoding='async';
+  img.addEventListener('error',()=>figure.remove(),{once:true});
+  const label=document.createElement('figcaption');
+  label.textContent=caption;
+  figure.append(img,label);
+  out.appendChild(figure);
 }
 
 // ============================ СЮЖЕТ ============================
@@ -818,7 +858,7 @@ const DIARY=[
 async function diary(n){
   if(G.flags.diary>=n)return;
   narrate('Серед уламків лежить обгорілий щоденник зі знаком Сапфірового Щита.','Знахідка');
-  if(await choose(['Узяти уривок щоденника','Залишити — немає часу'])===0){G.flags.diary=n;line('<span class="yellow">✦ Завдання «Щоденник брата Кроаса»: '+n+'/3</span>');line('<i class="dim">'+esc(DIARY[n-1])+'</i>');gainXp(G.player,15)}
+  if(await choose(['Узяти уривок щоденника','Залишити — немає часу'])===0){G.flags.diary=n;showSideArt('quest-kroas');line('<span class="yellow">✦ Завдання «Щоденник брата Кроаса»: '+n+'/3</span>');line('<i class="dim">'+esc(DIARY[n-1])+'</i>');gainXp(G.player,15)}
 }
 function questLog(){
   const f=G.flags,L=[];
@@ -830,6 +870,7 @@ function questLog(){
   for(const [n,s] of L)line('<b>'+esc(n)+':</b> <span class="dim">'+esc(s)+'</span>');
 }
 async function epilogue(){
+  showScene('epilogue');
   const p=G.player,f=G.flags;rule('ЕПІЛОГ','');let title,text,st;
   if(p.doubt>=7||f.chaos_gifts>=2){title='ПАДІННЯ В ТІНЬ';st='red';text='Ви перемогли, але шепіт Хаосу в голові вже не змовкає. Орден зустрічає вас шанобливо, та Інквізитор довго дивиться вам у очі… Хтось у темряві вже вимовляє ваше нове ім\'я.'}
   else if(f.kasian==='spared'&&f.mercy>=f.duty){title='ПОВЕРНЕННЯ ПОЛЕГЛОГО';st='green';text='Ви залишили Касіана живим — і Орден його не простив. Але ви стали першим, хто повернув Щит із прірви. Людей, яких ви рятували, тепер більше, ніж ворогів. Це — нова війна, і вона вам до душі.'}
@@ -851,14 +892,16 @@ async function epilogue(){
 const who=()=>G.flags.lira_ally?'Ліра':'Архіваріус Мелхіор';
 const MISSIONS_EXTRA=[
 // ===== IV =====
-{faction:'renegade',art:['lost-company','lost-company','lost-company','lost-company','lost-company','field-rest'],steps:[
+{faction:'renegade',art:["lost-company","lost-mess","vale-chapel","lost-mess","orso-bastion","field-rest"],steps:[
 async function(){banner('МІСІЯ IV','ЗАГУБЛЕНА РОТА');
   narrate('Світ Кроас-Мінор. Рота «Блакитний Рубіж» не виходить на зв\'язок вже три тижні. Ваше завдання — знайти її або того, хто її знищив.','Кроас-Мінор');
   say('Командор Валеріан','Це не прохання, брате. Якщо вони дезертири — виконай вирок.','red');
+  showSideArt('quest-garrek');
   narrate('На посадковому майданчику вас перестрічає хитрий контрабандист: «Гаррек, до послуг. Є ящик, його треба довезти шахтарям на станцію «Аргус». Заплачу з відсотками».','Гаррек');
   const c=await choose(['Взяти ящик (Гаррек: +40 кр. зараз)','Відмовитися: Орден не возить контрабанду']);
   if(c===0){G.flags.garrek=1;G.player.credits+=40;line('<span class="yellow">✦ Завдання «Борг Гаррека»: доставте ящик на станцію (місія V). +40 кр.</span>')}else{G.flags.garrek=3;G.flags.duty++;info('Гаррек знизує плечима й зникає в натовпі.')}},
 async function(){narrate('Серед руїн схованок вас зустрічають колишні гвардійці з відчуженими обличчями. Вони вже не схожі на лояльних.');await gfight('renegade','renegade','renegade');
+  showSideArt('quest-mara');
   narrate('У розбитій їдальні в кутку з-під плащ-накидки визирає дитина — дівчинка років восьми. «Я Мара. Тато був у роті… вони його забрали».','Мара');
   const c=await choose(['Взяти Мару з собою до евакуаційного пункту (Милосердя)','Залишити її — ви не нянька (Обов\'язок)']);
   if(c===0){G.flags.mara=1;G.flags.mercy++;addFaith(G.player,1);line('<span class="yellow">✦ Завдання «Сирітка Мара»: вона у безпеці.</span>')}else{G.flags.mara=2;G.flags.duty++;addDoubt(G.player,1);warn('Ви відвертаєтесь, але плач ще довго лунає за спиною. Сумнів +1.')}
@@ -876,7 +919,7 @@ async function(){narrate('Центуріон Орсо стоїть на підв
 async function(){await debrief(true,90,70)},
 ]},
 // ===== V =====
-{faction:'station',art:['dead-station','dead-station','dead-station','dead-station','dead-station','station-core','field-rest'],steps:[
+{faction:'station',art:["dead-station","argus-hangar","argus-hangar","argus-cryo","argus-hangar","station-core","field-rest"],steps:[
 async function(){banner('МІСІЯ V','МЕРТВА СТАНЦІЯ «АРГУС»');
   narrate('Орбітальна станція «Аргус» зникла з карти на три дні. Тепер вона дрейфує до Кроас-Мінор. Її розум відкрив вогонь по власному екіпажу.','Орбіталь-7');
   say(who(),'Брате, у архівах станції є кристали з даними про Чорне Сонце. Знайдіть два — і я розшифрую їх для вас.','green');
@@ -890,7 +933,7 @@ async function(){rule('ПОДІЯ: Склад станції','yellow');
     if(c===0){f.garrek=4;p.credits+=120;good('Шахтарі розплачуються. +120 кр. Гаррек більше не ворог.')}
     else{f.garrek=2;addItem(p,'grenade',3);addItem(p,'medkit',2);addDoubt(p,1);warn('У ящику — гранати й ін\'єкції. Гаррек запам\'ятає це. +3 гранати, +2 ін\'єкції, Сумнів +1.')}}
   else narrate('Склад розграбований. Лише кілька ящиків ще цілі.','Склад');
-  if(f.archive>0&&f.archive_parts<1){narrate('У шафі серверної — запечатаний кристал із клеймом архіву.','Кристал');
+  if(f.archive>0&&f.archive_parts<1){showSideArt('quest-archive');narrate('У шафі серверної — запечатаний кристал із клеймом архіву.','Кристал');
     if(await choose(['Забрати кристал','Залишити'])===0){f.archive_parts=Math.max(f.archive_parts,1);line('<span class="yellow">✦ Кристали архіву: '+f.archive_parts+'/2</span>');gainXp(p,15)}}},
 async function(){rule('МОРАЛЬНИЙ ВИБІР: Кріо-відсік','yellow');
   narrate('Станція підживлює або криокапсули з двадцятьма шахтарями, або головний реактор. Не обидва. Розум станції ще борониться — якщо його послабити, він слабшатиме й далі.');
@@ -905,7 +948,7 @@ async function(){narrate('Серце станції. Монітори стіна
 async function(){await debrief(true,100,80)},
 ]},
 // ===== VI =====
-{faction:'ork',art:['bone-desert','bone-desert','bone-desert','bone-desert','urgash','field-rest'],steps:[
+{faction:'ork',art:["bone-desert","skald-convoy","skald-prisoners","skald-convoy","urgash","field-rest"],steps:[
 async function(){banner('МІСІЯ VI','ПУСТЕЛЯ ЧЕРЕПІВ');
   narrate('Світ Скальд. Орда зеленошкірих очолив вождь Урґаш Трощило: машини з іржі, гори черепів. Вони йдуть до міста з тридцятьма тисячами живих.','Скальд');
   if(G.flags.mara===1){narrate('З вашого кишенькового вокса долинає голос Мари: «Малюю вас. Бережіть себе, брате».','Лист від Мари');gainRelic('mara_charm')}
@@ -922,7 +965,7 @@ async function(){narrate('Урґаш Трощило їде на колесах �
 async function(){await debrief(true,110,90)},
 ]},
 // ===== VII =====
-{faction:'inq',art:['inq-crypt','inq-crypt','inq-crypt','inq-crypt','inq-heretic','field-rest'],steps:[
+{faction:'inq',art:["inq-crypt","inq-hounds","malachi-cell","inq-hounds","inq-heretic","field-rest"],steps:[
 async function(){banner('МІСІЯ VII','КРИПТИ ІНКВІЗИЦІЇ');
   narrate('Під монастирем Святого Авгора — крипта Інквізиції. Там зберігаються докази проти кожного, хто колись зрадив Владику. Хтось відчинив її зсередини.','Авгор');
   say('Командор Валеріан','Тепер ти бачиш: навіть Інквізиція не вберіглася. Не вір нікому, брате.','red');
@@ -943,7 +986,7 @@ async function(){narrate('Архієретик Феодор Сліпий сто�
 async function(){await debrief(true,120,100)},
 ]},
 // ===== VIII =====
-{faction:'plague',art:['plague-fields','plague-fields','plague-fields','plague-fields','plague-lord','field-rest'],steps:[
+{faction:'plague',art:["plague-fields","orlan-mire","ovrag-village","orlan-mire","plague-lord","field-rest"],steps:[
 async function(){banner('МІСІЯ VIII','ЧУМНІ ПОЛЯ');
   narrate('Світ Орлан. Одне село — потім друге — потім ціла провінція: хвороба, що тягне людей до землі. Її джерело — Лорд Мору Гнилобор.','Орлан');
   litany('Літанія Очищення: «Вогонь — це милосердя»');
@@ -965,15 +1008,16 @@ async function(){narrate('Лорд Мору Гнилобор: вежа зі сп
 async function(){await debrief(true,130,110)},
 ]},
 // ===== IX =====
-{faction:'chaos',art:['black-sun','black-sun','black-sun','black-sun','black-sun','field-rest'],steps:[
+{faction:'chaos',art:["black-sun","obsidian-knights","refugee-ark","obsidian-knights","obsidian-knights","field-rest"],steps:[
 async function(){banner('МІСІЯ IX','БЕРЕГ ЧОРНОГО СОНЦЯ');
   narrate('Світ Ізмір, прихисток Касіана Морна: колишнього капітана Сапфірових Щитів. Небо над ним чорне. Щось у цьому світлі дивиться на вас.','Ізмір');
   const p=G.player,f=G.flags;
-  if(f.diary>=3&&!f.diary_done){f.diary_done=true;narrate('Три уривки складаються в карту. За стіною руїн — схованка брата Кроаса: щит, щоденник і лист: «Нагадай йому про страх».','Схованка Кроаса');gainRelic('croas_diary');f.kasian_weak=true;gainXp(p,60)}
-  if(f.archive_parts>=2&&!f.archive_done){f.archive_done=true;say(who(),'Я розшифрувала кристали! Касіан не був одержимим. Він згорів за всіх нас, і Чорне Сонце — це його спокута, що вийшла з-під контролю.','green');f.kasian_weak=true;gainXp(p,60);line('<span class="yellow">✦ Завдання «Кристали архіву» виконано.</span>')}
+  if(f.diary>=3&&!f.diary_done){f.diary_done=true;showSideArt('quest-kroas');narrate('Три уривки складаються в карту. За стіною руїн — схованка брата Кроаса: щит, щоденник і лист: «Нагадай йому про страх».','Схованка Кроаса');gainRelic('croas_diary');f.kasian_weak=true;gainXp(p,60)}
+  if(f.archive_parts>=2&&!f.archive_done){f.archive_done=true;showSideArt('quest-archive');say(who(),'Я розшифрувала кристали! Касіан не був одержимим. Він згорів за всіх нас, і Чорне Сонце — це його спокута, що вийшла з-під контролю.','green');f.kasian_weak=true;gainXp(p,60);line('<span class="yellow">✦ Завдання «Кристали архіву» виконано.</span>')}
   say('Командор Валеріан','Це наш останній бастіон. Ти знищиш його вогнем. Ніяких бесід.','red')},
 async function(){narrate('Берег вкритий чорним склом. Лицарі Хаосу в ньому — наче в дзеркалі.');await gfight('chaos_knight','cultist','cultist','cultist')},
 async function(){rule('МОРАЛЬНИЙ ВИБІР: Ковчег утікачів','yellow');
+  showSideArt('valerian-return');
   narrate('Серед руїн — переповнений ковчег утікачів. Командор наказує знищити його: «Вони годують Касіана».');
   say('Командор Валеріан','Спали. Вогонь — єдине милосердя.','red');
   const p=G.player,f=G.flags,c=await choose(['Виконати наказ: спалити ковчег (Обов\'язок, Сумнів)','Відмовитися та вивести утікачів (Милосердя, Командор розлютиться)'],'Рішення');
@@ -984,7 +1028,7 @@ async function(){narrate('Три чорні лицарі стають між в�
 async function(){await debrief(true,140,120)},
 ]},
 // ===== X =====
-{faction:'chaos',art:['kasian-fortress','kasian-fortress','kasian-fortress','kasian-fortress','kasian-fortress','epilogue'],steps:[
+{faction:'chaos',art:["kasian-fortress","kasian-gate","last-confession","kasian-gate","kasian-morn","kasian-morn"],steps:[
 async function(){banner('МІСІЯ X','ПАДІННЯ КАСІАНА');
   narrate('Фортеця Касіана Морна: башти з чорного скла, на вершині — чорне сонце. Ви тут один. Ордену більше немає — лише ви.','Фортеця Касіана');
   if(G.flags.vale_spared)say('Вейл','Брате, я не забув. Я піду з вами до воріт. Далі — ваша війна.','green');
