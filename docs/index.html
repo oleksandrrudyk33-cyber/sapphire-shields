@@ -98,6 +98,43 @@ input.txt,textarea{width:100%;background:#0a1226;color:var(--fg);border:1px soli
 textarea{height:90px;margin:6px 0}
 .row{display:flex;gap:8px}.row .opt{width:auto;margin:0}
 @media(max-width:560px){body{font-size:14px}.cover img{object-position:68% 30%}.cover::after{background:linear-gradient(0deg,#070e1c 0%,#070e1caa 29%,transparent 76%)}}
+/* ===== Мобільне позиціонування (лише вузькі екрани; десктоп не змінюється) ===== */
+@media(max-width:860px){
+  html,body{height:100dvh}
+  #layout{height:100dvh}
+  /* верхня смуга героя — один рядок */
+  #hero-wrap{flex-wrap:nowrap;align-items:center;gap:10px;padding:5px 10px;max-height:none;min-height:0;overflow:visible}
+  #hero-art{width:40px;max-width:40px;border-radius:6px}
+  #hero-cap{flex:1;min-width:0;margin:0;font-size:12px}
+  #hero-cap .hname{margin:0 0 2px;font-size:13px}
+  #hero-cap .hero-loadout{margin:2px 0}
+  #hero-cap .hero-loadout .gear-icon{width:40px;height:21px;padding:1px}
+  #hero-cap .gi{display:none}
+  #hero-cap .hstat{margin-top:1px}
+  /* ілюстрація етапу: мініатюра зліва, підпис справа; тап — згорнути */
+  #stage{flex-direction:row;align-items:center;gap:10px;padding:5px 10px;cursor:pointer;position:relative}
+  #stage img{height:clamp(54px,11vh,96px);max-width:50%;flex:none}
+  #stage figcaption{flex:1;text-align:left;font-size:12px}
+  #stage figcaption::after{content:" ▾";color:var(--dim)}
+  #stage.min img{display:none}
+  #stage.min figcaption::after{content:" ▸ показати"}
+  #stage.min{padding:3px 10px}
+  /* сітка тексту — максимум місця; зручні для пальця кнопки внизу */
+  #out{padding:10px 12px 6px;font-size:14px;line-height:1.45}
+  #panel{max-height:38vh;max-height:38dvh;padding:8px 10px calc(10px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  #panel .q{font-size:13px}
+  .opt{padding:10px 12px;margin:4px 0;font-size:14px;min-height:44px;line-height:1.35;touch-action:manipulation}
+  #out,#panel{-webkit-overflow-scrolling:touch}
+  input,textarea{font-size:16px}
+  #out .bar{font-size:11px;letter-spacing:-.5px}
+}
+/* телефон у ландшафті: ховаємо смугу героя та картинку, лишаємо текст і вибір */
+@media(max-width:940px) and (max-height:520px){
+  #hero-wrap{display:none}
+  #stage img{display:none}#stage figcaption::after{content:""}
+  #stage{padding:2px 10px}
+  #panel{max-height:50dvh}
+}
 </style>
 </head>
 <body>
@@ -769,6 +806,7 @@ function showScene(id){
   img.onerror=()=>{st.hidden=true};
   img.src='art/'+id+'.jpg';img.alt=description;
   document.getElementById('stage-cap').textContent=caption;
+  st.onclick=()=>st.classList.toggle('min');
   st.hidden=false;
 }
 
