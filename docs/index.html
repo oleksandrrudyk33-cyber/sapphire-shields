@@ -32,7 +32,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.
 @media(max-width:860px){#stage{padding:6px 12px}#stage img{height:clamp(70px,17vh,150px)}#hero-wrap{max-height:none}#hero-art{width:64px}#hero-cap .gi{display:none}#hero-cap .gi:first-of-type{display:none}#panel{max-height:36vh}}
 #out{flex:1;overflow-y:auto;padding:16px 16px 8px}
 .ln{margin:2px 0;white-space:pre-wrap;word-wrap:break-word}
-.box{border:1px solid var(--blue);border-radius:6px;padding:12px 16px;margin:12px 0;background:#0a1226}
+.box{white-space:pre-line;border:1px solid var(--blue);border-radius:6px;padding:12px 16px;margin:12px 0;background:#0a1226}
 .box h4{margin:0 0 6px;color:var(--blue);font-size:13px;letter-spacing:.08em}
 .rule{border-top:1px solid var(--line);margin:16px 0 8px;text-align:center;color:var(--blue);font-weight:bold;position:relative}
 .rule span{position:relative;top:-.8em;background:var(--bg);padding:0 10px}
@@ -78,7 +78,11 @@ function line(html,cls=''){const d=document.createElement('div');d.className='ln
 const info=(t,c='')=>line(esc(t),c), good=t=>line(esc(t),'green bold'), bad=t=>line(esc(t),'red bold'), warn=t=>line(esc(t),'yellow bold');
 function blank(){line('&nbsp;')}
 function rule(t,st=''){const d=document.createElement('div');d.className='rule '+st;d.innerHTML='<span>'+esc(t)+'</span>';out.appendChild(d);out.scrollTop=out.scrollHeight}
-function narrate(text,title){const d=document.createElement('div');d.className='box';d.innerHTML=(title?'<h4>'+esc(title)+'</h4>':'')+esc(text);out.appendChild(d);out.scrollTop=out.scrollHeight}
+let COMPACT=false;try{COMPACT=localStorage.getItem('sapphire_compact')==='1'}catch(e){}
+const setCompact=v=>{COMPACT=v;try{localStorage.setItem('sapphire_compact',v?'1':'0')}catch(e){}};
+const compactLabel=()=>'Стислий текст: '+(COMPACT?'увімкнено':'вимкнено');
+function shorten(t){if(t.length<170)return t;const parts=t.split(/(?<=[.!?…»])\s+/);let r='';for(const x of parts){if(r&&(r+x).length>190)break;r+=(r?' ':'')+x;if(r.length>=110)break}return r}
+function narrate(text,title){if(COMPACT&&title!=='СМЕРТЬ'&&title!=='СУМНІВ ПЕРЕМОГ')text=shorten(text);const d=document.createElement('div');d.className='box';d.innerHTML=(title?'<h4>'+esc(title)+'</h4>':'')+esc(text);out.appendChild(d);out.scrollTop=out.scrollHeight}
 const litany=t=>line('✠ '+esc(t)+' ✠','center yellow bold ital');
 function say(who,text,col='cyan'){line('<span class="bold '+col+'">'+esc(who)+':</span> <i>«'+esc(text)+'»</i>')}
 function bar(cur,mx,w=16,cls=''){mx=Math.max(mx,1);const f=Math.max(0,Math.min(w,Math.round(w*cur/mx)));return '<span class="bar '+cls+'"><b>'+'█'.repeat(f)+'</b><i>'+'░'.repeat(w-f)+'</i></span> '+cur+'/'+mx}
@@ -698,7 +702,7 @@ async function debrief(supply=true,xp=60,credits=40){
 const MISSIONS=[
 {faction:'ork',art:['ash-city','ash-city','bridge-of-sorrow','scrap-warlord','field-rest'],steps:[
 async function(){banner('МІСІЯ I','ПОПІЛ ГЕЛІКСА-9');
-  narrate('Десантна капсула крізь ревіння атмосфери падає на Гелікс-9 — колонію, яку пожирає вогонь. Над вуликами-містами здіймаються стовпи диму, а з пустель котиться орда зеленошкірих дикунів: тисячі іржавих машин, рев і крик. Ваші побратими вже лежать у попелі. Ви — один із небагатьох, хто дістався поверхні.','Гелікс-9');
+  narrate('Ваша капсула падає на Гелікс-9 — колонію, яку пожирає вогонь. З пустель котиться орда зеленошкірих. Побратими вже лежать у попелі. Ви один із небагатьох, хто дістався поверхні.','Гелікс-9');
   litany('Літанія Вдягання Броні: «Сталь — моя шкіра, обов\'язок — моє серце»');
   const c=await choose(['Проказати літанію до кінця, слово в слово','Перевірити зброю й боєзапас','Промовчати: сталь не потребує слів']);
   if(c===0){addFaith(G.player,1);good('Слова осідають у серці. Віра +1.')}
@@ -785,7 +789,7 @@ async function pauseMenu(){
   for(;;){
     blank();showStatus(G.player);
     const p=G.player;
-    const c=await choose(['Рушити далі','Лист персонажа та спорядження',`Розвиток героя (очки: ${p.statPoints}/${p.skillPoints})`+(pendingPoints(p)?' ★':''),'Квартирмейстер (магазин)','Полігон (тренувальний бій)',"Ін'єкція (лікування)",'Зберегти гру','Скопіювати збереження текстом','Вийти до головного меню'],'Привал');
+    const c=await choose(['Рушити далі','Лист персонажа та спорядження',`Розвиток героя (очки: ${p.statPoints}/${p.skillPoints})`+(pendingPoints(p)?' ★':''),'Квартирмейстер (магазин)','Полігон (тренувальний бій)',"Ін'єкція (лікування)",'Зберегти гру','Скопіювати збереження текстом',compactLabel(),'Вийти до головного меню'],'Привал');
     if(c===0)return;
     if(c===1)showSheet(p);
     else if(c===2)await developMenu(p);
@@ -794,6 +798,7 @@ async function pauseMenu(){
     else if(c===5){if(p.hp>=maxHp(p))info('Ви цілком здорові.');else if(useItem(p,'medkit'))good(`Ін'єкція: +${heal(p,12+Math.floor(stat(p,'endurance')/2)+2*p.mastery.medic)} здоров'я.`);else bad("Ін'єкцій не лишилось.")}
     else if(c===6){const slot=await askText('Назва слоту','slot1');if(storeSave(slot,serialize()))good('Збережено: '+slot);else bad('Браузер не дозволяє зберігати тут. Скористайтеся копіюванням тексту.')}
     else if(c===7)await showExport();
+    else if(c===8){setCompact(!COMPACT);info(compactLabel()+'.')}
     else if(await confirmQ('Вийти? Незбережений прогрес (окрім автозбереження) буде втрачено'))throw new Quit();
   }
 }
@@ -843,6 +848,12 @@ async function createCharacter(){
       if(stats[ks[i]]>=8){bad('Максимум на старті — 8.');continue}stats[ks[i]]++;left--}}
   const p=newChar(name,stats);good(`Брат ${name}, у сині лати одягнений, готовий до служби.`);showSheet(p);await pause();return p;
 }
+async function howToPlay(){
+  rule('ЯК ГРАТИ','blue');
+  narrate('Керування: кнопки справа або клавіші 1–9; Enter — «Продовжити».\nБій: обираєте, куди бити (голова, груди, живіт, ноги) і які зони закрити від ударів. Голова — найбільша шкода, але найважче влучити.\nВіра дає молитви й захищає від страху. Сумнів росте від жорстоких рішень і шепоту Хаосу: 10 — і ви падаєте.\nМіж етапами є меню «Привал»: лист героя, розвиток, магазин, лікування, збереження.','Коротко про головне');
+  line('<span class="dim">Вам набридло багато тексту? У «Привалі» та головному меню є перемикач «Стислий текст».</span>');
+  await pause('Зрозуміло, до бою');
+}
 async function loadMenu(){
   const items=listSaves(),labels=items.map(([slot,s])=>`${slot} — ${s.player.name}, місія ${s.mission+1}, здоров'я ${s.player.hp}, ${s.savedAt}`);
   labels.push('Вставити збереження текстом','Назад');
@@ -854,9 +865,10 @@ async function loadMenu(){
 async function main(){
   for(;;){
     showBanner();
-    const c=await choose(['Нова гра','Завантажити гру'],'Головне меню');
+    const c=await choose(['Нова гра','Завантажити гру',compactLabel()],'Головне меню');
     try{
-      if(c===0){const p=await createCharacter();G={player:p,mission:0,step:0,flags:{...DEFAULT_FLAGS},finished:false,sparsLeft:2};await play()}
+      if(c===0){const p=await createCharacter();G={player:p,mission:0,step:0,flags:{...DEFAULT_FLAGS},finished:false,sparsLeft:2};await howToPlay();await play()}
+      else if(c===2)setCompact(!COMPACT);
       else if(await loadMenu())await play();
     }catch(e){if(!(e instanceof Quit)){console.error(e);bad('Помилка: '+e.message);await pause()}}
   }
