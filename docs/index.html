@@ -11,10 +11,11 @@
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 #layout{display:flex;height:100%;max-width:1240px;margin:0 auto}
 #app{display:flex;flex-direction:column;flex:1;min-width:0;height:100%}
-#hero{flex:none;width:290px;height:100%;overflow-y:auto;background:#070d1b;border-left:1px solid var(--line);padding:14px 14px 18px;display:flex;flex-direction:column;align-items:center}
+#hero{flex:none;width:350px;height:100%;background:#070d1b;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#hero-wrap{flex:1 1 auto;min-height:120px;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;align-items:center}
 #hero h3{margin:0 0 6px;font-size:12px;letter-spacing:.18em;color:var(--blue);text-transform:uppercase}
-#hero-art{width:100%;max-width:250px;border:1px solid #1c2b4a;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,#13244a 0%,#0a1226 62%,#070d1b 100%)}
-#hero-art svg{display:block;width:100%;height:auto;border-radius:9px}
+#hero-art{display:flex;justify-content:center;width:100%;max-width:250px;border:1px solid #1c2b4a;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,#13244a 0%,#0a1226 62%,#070d1b 100%)}
+#hero-art svg{display:block;width:auto;max-width:100%;max-height:34vh;height:auto;border-radius:9px}
 #hero-art.flash{animation:heroFlash 1s ease-out}
 @keyframes heroFlash{0%{box-shadow:0 0 0 0 #ecc477;filter:brightness(1.8)}40%{box-shadow:0 0 26px 4px #ecc47788;filter:brightness(1.3)}100%{box-shadow:none;filter:none}}
 #hero-cap{width:100%;margin-top:10px;font-size:13px}
@@ -25,7 +26,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.
 #hero-cap .t1{border-color:#7e8aa6}.t1 .gq{color:#9aa6c0}.t2{border-color:#5fd18a}.t2 .gq{color:#5fd18a}.t3{border-color:#5aa0ff}.t3 .gq{color:#7db4ff}.t4{border-color:#ecc477}.t4 .gq{color:#ecc477}
 #hero-cap .relics{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}#hero-cap .chip{border:1px solid #43618d;border-radius:99px;padding:1px 8px;font-size:11px;color:#c2d9fa;background:#0d1a36}
 #hero-cap .hstat{margin-top:6px;font-size:12px}
-@media(max-width:860px){#layout{flex-direction:column}#app{height:auto;flex:1 1 0;min-height:0}#hero{order:-1;width:auto;height:auto;max-height:34vh;flex:none;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;border-left:0;border-bottom:1px solid var(--line);padding:6px 12px}#hero h3{display:none}#hero-art{width:96px;flex:none}#hero-cap{flex:1;min-width:180px;margin:0;font-size:12px}#hero-cap .gi{margin:2px 0}}
+@media(max-width:860px){#layout{flex-direction:column}#app{height:auto;flex:1 1 0;min-height:0}#hero{display:contents}#hero-wrap{order:-1;flex:none;width:auto;max-height:34vh;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;border-bottom:1px solid var(--line);padding:6px 12px;background:#070d1b}#hero h3{display:none}#hero-art{width:96px;flex:none}#hero-art svg{max-height:none;width:100%}#hero-cap{flex:1;min-width:180px;margin:0;font-size:12px}#hero-cap .gi{margin:2px 0}#panel{order:1;max-height:42vh;padding:10px 16px 14px}}
 #out{flex:1;overflow-y:auto;padding:16px 16px 8px}
 .ln{margin:2px 0;white-space:pre-wrap;word-wrap:break-word}
 .box{border:1px solid var(--blue);border-radius:6px;padding:12px 16px;margin:12px 0;background:#0a1226}
@@ -46,7 +47,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.
 .center{text-align:center}
 .bold{font-weight:bold}.dim{color:var(--dim)}.red{color:var(--red)}.green{color:var(--green)}.yellow{color:var(--gold)}.blue{color:var(--blue)}.cyan{color:var(--cyan)}.ital{font-style:italic}
 .bar b{color:var(--green);font-weight:normal}.bar.y b{color:var(--gold)}.bar.r b{color:var(--red)}.bar.f b{color:var(--blue)}.bar i{color:#27324d;font-style:normal}
-#panel{background:var(--panel);border-top:1px solid var(--line);padding:10px 16px 14px;max-height:48vh;overflow-y:auto}
+#panel{flex:none;width:100%;max-height:44vh;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line);padding:10px 12px 14px}
 #panel .q{color:var(--blue);font-size:13px;margin-bottom:6px}
 .opt{display:block;width:100%;text-align:left;background:#101b33;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:5px 0;font:inherit;cursor:pointer}
 .opt:hover,.opt:focus{border-color:var(--blue);background:#15254a;outline:none}
@@ -59,11 +60,16 @@ textarea{height:90px;margin:6px 0}
 </style>
 </head>
 <body>
-<div id="layout"><div id="app"><div id="out"></div><div id="panel"></div></div><aside id="hero" aria-label="Образ героя"><h3>Образ героя</h3><div id="hero-art"></div><div id="hero-cap"></div></aside></div>
+<div id="layout"><div id="app"><div id="out"></div></div><aside id="hero" aria-label="Образ героя та вибір дій"><div id="hero-wrap"><h3>Образ героя</h3><div id="hero-art"></div><div id="hero-cap"></div></div><div id="panel"></div></aside></div>
 <script>
 "use strict";
 // ============================ UI ============================
 const out=document.getElementById('out'),panel=document.getElementById('panel');
+// Автоскрол: основна сітка завжди прокручується донизу, коли додаються рядки або догружаються зображення
+const toBottom=()=>{out.scrollTop=out.scrollHeight};
+new MutationObserver(()=>{toBottom();requestAnimationFrame(toBottom)}).observe(out,{childList:true,subtree:true,characterData:true});
+out.addEventListener('load',toBottom,true);out.addEventListener('error',toBottom,true);
+window.addEventListener('resize',toBottom);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function line(html,cls=''){const d=document.createElement('div');d.className='ln '+cls;d.innerHTML=html;out.appendChild(d);out.scrollTop=out.scrollHeight;return d}
 const info=(t,c='')=>line(esc(t),c), good=t=>line(esc(t),'green bold'), bad=t=>line(esc(t),'red bold'), warn=t=>line(esc(t),'yellow bold');
