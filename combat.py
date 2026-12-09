@@ -67,9 +67,11 @@ def make_enemy(key: str, **overrides) -> Enemy:
     return Enemy(**data)
 
 
-def _enemy_line(enemies) -> str:
-    return " · ".join(
-        f"{e.name} {ui.bar(e.hp, e.max_hp, 8, 'red')}" for e in enemies if e.alive)
+def _show_enemies(enemies) -> None:
+    for enemy in enemies:
+        if enemy.alive:
+            meter = ui.bar(enemy.hp, enemy.max_hp, 8, "ember")
+            ui.console.print(f"  [ember]◆[/] {enemy.name}  {meter}")
 
 
 def _wound_level(p: Character) -> int:
@@ -221,8 +223,8 @@ def fight(p: Character, enemies: list[Enemy]) -> None:
     while True:
         if p.fallen:
             raise PlayerFell()
-        ui.console.print(f"\n[bold]— Раунд {rnd} —[/]")
-        ui.console.print(_enemy_line(enemies))
+        ui.rule(f"Раунд {rnd}", "red")
+        _show_enemies(enemies)
         ui.show_status(p)
         flags = []
         if buffs["bless"]:
