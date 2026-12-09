@@ -164,6 +164,11 @@ const RELICS={
  prophet_eye:{name:'Приціл «Око Пророка»',desc:'+1 Вміння',bonus:{skill:1}},
  saint_plate:{name:'Пластина Святого Авгора',desc:'+1 броня',bonus:{armor:1}},
  iron_gauntlet:{name:'Залізна рукавиця Кроаса',desc:'+1 Сила',bonus:{strength:1}},
+ croas_diary:{name:'Щоденник брата Кроаса',desc:'+1 Інтуїція',bonus:{intuition:1}},
+ void_charm:{name:'Оберіг Порожнечі',desc:'+1 Витривалість',bonus:{endurance:1}},
+ inquisitor_seal:{name:'Печатка Інквізиції',desc:'+1 Віра',bonus:{faith:1}},
+ plague_ward:{name:'Освячена маска лікаря',desc:'+1 броня',bonus:{armor:1}},
+ mara_charm:{name:'Паперовий щит Мари',desc:'+1 Спритність',bonus:{agility:1}},
 };
 // Спорядження: купити можна що завгодно, вдягнути — лише з потрібним рівнем і характеристиками
 const SLOT_LABELS={bolter:'Болтер',blade:'Ланцюговий меч',armor:'Силова броня'};
@@ -196,10 +201,26 @@ const ENEMY_TYPES={
  mech_dead:{name:'Механічний мрець',hp:24,skill:3,armor:4,dmg:[1,8,2],fear:true,xp:22,credits:16,verbs:['б\'є сталевою кінцівкою','спалює вас променем із ока','стискає клешнею']},
  mech_scarab:{name:'Скарабей-жнець',hp:10,skill:3,armor:2,dmg:[1,6,1],xp:7,credits:5,verbs:['вгризається лезами в зчленування','розрізає сухожилля','виплюває кислоту']},
  mech_guardian:{name:'Давній Страж Некрополя',hp:46,skill:4,armor:4,dmg:[2,6,1],fear:true,regen:2,blocks:2,xp:110,credits:80,verbs:['опускає гігантський серп','випускає розряд мертвої енергії','топче вас золотою ступнею']},
+ renegade:{name:'Ренегат-гвардієць',hp:20,skill:2,armor:2,dmg:[1,8,1],xp:14,credits:10,verbs:['стріляє з лазгана','б\'є прикладом','кидає саморобну гранату']},
+ renegade_vet:{name:'Ветеран-відступник',hp:28,skill:3,armor:4,dmg:[1,8,2],xp:22,credits:16,verbs:['всаджує куля за кулею','рубить сапером','б\'є з-під щита']},
+ renegade_captain:{name:'Центуріон Орсо',hp:42,skill:4,armor:4,dmg:[2,6,1],blocks:2,xp:70,credits:55,verbs:['рубить двома клинками','стріляє впритул із болтпістолета','б\'є кованим наплічником']},
+ drone:{name:'Бойовий дрон',hp:11,skill:3,armor:3,dmg:[1,6,1],xp:8,credits:6,verbs:['чиркає лазерним променем','вгризається буром','скидає розряд із конденсаторів']},
+ sec_servitor:{name:'Охоронний сервітор',hp:28,skill:3,armor:5,dmg:[1,10,0],xp:24,credits:18,verbs:['гупає гідравлічним кулаком','розрізає плазмовим різаком','стискає захват']},
+ station_core:{name:'Розум Станції «Аргус»',hp:54,skill:4,armor:5,dmg:[2,6,1],fear:true,regen:2,blocks:2,xp:105,credits:75,verbs:['випускає розряд із силових шин','гатить маніпуляторами-кранами','видає крик, що розриває вокс']},
+ ork_nob:{name:'Нобз-мародер',hp:30,skill:4,armor:5,dmg:[1,8,3],xp:26,credits:20,verbs:['трощить плиту кувалдою','б\'є з силового кулака','прошиває чергою з рушниці']},
+ ork_warboss:{name:'Вождь Урґаш Трощило',hp:60,skill:4,armor:5,dmg:[2,6,2],fear:true,blocks:2,xp:125,credits:90,verbs:['скидає вас кулаком-тараном','рве повітря реактивним дробовиком','б\'є так, що земля здригається']},
+ warp_hound:{name:'Варп-гончак',hp:18,skill:4,armor:1,dmg:[1,8,2],xp:16,credits:10,verbs:['стрибає з пащею-прірвою','рве лати кігтями','виє, і від цього кров холоне']},
+ inq_zealot:{name:'Одержимий ревнитель',hp:26,skill:3,armor:3,dmg:[1,10,1],xp:24,credits:18,verbs:['рубить покараним мечем','лупить кадилом-палицею','випльовує багряне полум\'я']},
+ inq_boss:{name:'Архієретик Феодор Сліпий',hp:58,skill:5,armor:4,dmg:[2,6,2],fear:true,regen:1,blocks:2,xp:135,credits:100,verbs:['змахує посохом із кістки','випалює броню світлом із порожніх очей','вимовляє слово, від якого тріскає сталь']},
+ plague_zombie:{name:'Заражений',hp:22,skill:2,armor:2,dmg:[1,6,2],regen:1,xp:12,credits:6,verbs:['тягнеться гнилими пальцями','вгризається в броню','обкидає слизом']},
+ plague_bearer:{name:'Чумоносець',hp:34,skill:3,armor:3,dmg:[1,8,2],regen:2,xp:28,credits:18,verbs:['обприскує бацилами','б\'є гнилим прапором','ударяє розпухлою рукою']},
+ plague_lord:{name:'Лорд Мору Гнилобор',hp:66,skill:4,armor:4,dmg:[2,6,2],fear:true,regen:3,blocks:2,xp:135,credits:100,verbs:['змахує косою з ржавого мосяжу','розкриває пащу — і чорна хмара огортає вас','б\'є щупальцем із гною']},
+ chaos_knight:{name:'Лицар Хаосу',hp:38,skill:4,armor:5,dmg:[1,10,2],xp:38,credits:30,verbs:['рубить багряним мечем','бризкає розпеченою кров\'ю','б\'є лицарським щитом']},
+ kasian:{name:'Касіан Морн, Занепалий Капітан',hp:72,skill:5,armor:5,dmg:[2,6,3],fear:true,regen:1,blocks:2,xp:220,credits:160,verbs:['б\'є сапфіровим мечем, зачорнілим від скверни','розриває вас наплічником із ордену Щитів','проказує літанію, збочену на Хаос']},
 };
-const TIER_HP=[1,1.15,1.3];
+const TIER_HP=[1,1.15,1.3,1.45,1.6,1.8];
 function makeEnemy(key,tier=0){const t=ENEMY_TYPES[key],hp=Math.round(t.hp*TIER_HP[tier]);
-  return {...t,hp,maxHp:hp,skill:t.skill+tier,dmg:[t.dmg[0],t.dmg[1],t.dmg[2]+tier],regen:t.regen||0,fear:!!t.fear,blocks:t.blocks||1,alive:true,slowed:0,blockZones:[]}}
+  return {...t,hp,maxHp:hp,skill:t.skill+Math.min(tier,3),dmg:[t.dmg[0],t.dmg[1],t.dmg[2]+tier],regen:t.regen||0,fear:!!t.fear,blocks:t.blocks||1,alive:true,slowed:0,blockZones:[]}}
 function makeTrainer(level,diff){
   const names=['Сервітор-манекен','Бойовий сервітор «Скрип»','Вартовий-інструктор «Залізний Ерік»'],hp=Math.round((14+5*level)*[.8,1,1.25][diff]);
   return {name:names[diff],hp,maxHp:hp,skill:2+Math.floor(level/2)+(diff===2?1:0),armor:1+Math.floor(level/2),dmg:[1,6,1+Math.floor(level/2)],regen:0,fear:false,
@@ -492,9 +513,10 @@ async function fight(p,es){
 }
 
 // ============================ СТАН ГРИ ============================
-const DEFAULT_FLAGS={mercy:0,duty:0,civilians_saved:false,commander_pleased:false,commander_displeased:false,lira_ally:false,prophet_betrayed:false,chaos_gifts:0,artifact_used:false,weak_point_known:false};
+const DEFAULT_FLAGS={mercy:0,duty:0,civilians_saved:false,commander_pleased:false,commander_displeased:false,lira_ally:false,prophet_betrayed:false,chaos_gifts:0,artifact_used:false,weak_point_known:false,diary:0,diary_done:false,archive:0,archive_parts:0,archive_done:false,garrek:0,mara:0,vale_spared:false,vale_dead:false,station_saved:false,malachi_freed:false,plague_cure:false,valerian_defied:false,kasian_weak:false,kasian:''};
 let G=null; // {player,mission,step,flags,finished,sparsLeft}
-const tier=()=>Math.min(G.mission,2);
+const MISSION_TIER=[0,1,2,2,3,3,4,4,5,5];
+const tier=()=>MISSION_TIER[Math.min(G.mission,9)];
 function reward(defeated){
   const p=G.player,cr=defeated.reduce((s,e)=>s+(e.credits||0),0);
   if(cr){p.credits+=cr;line('<span class="yellow">Здобич: +'+cr+' кр. (разом '+p.credits+')</span>')}
@@ -595,12 +617,69 @@ async function relic(){rule('ПОДІЯ: Давній схрон','yellow');narr
   if(o.length)gainRelic(pick(o));else{addItem(G.player,'medkit',1);good('Усередині — лише медичні запаси. +1 ін\'єкція.')}},
 async function rest(){rule('ПОДІЯ: Тиха мить','yellow');narrate('Бій на хвилину стихає. Ви чистите зброю й проказуєте Літанію Очищення — освячене масло лягає на розбиту броню.');heal(G.player,10);addFaith(G.player,1);good('+10 здоров\'я, Віра +1.')},
 ];
+// ---- Додаткові події ----
+const hurt=(p,n)=>{const t=takeDamage(p,n);if(p.hp<=0)p.hp=1;return t};
+EVENTS.push(
+async function trader(){rule('ПОДІЯ: Мандрівний торговець','yellow');narrate('З підвалу виповзає сивий торговець зі скрипучим візком. «Брате, для вас — з-під поли. Ціни людські».');
+  const p=G.player,goods=[['bolt_ammo',10,12,'Набої ×10 (12 кр.)'],['grenade',1,20,'Граната (20 кр.)'],['medkit',1,24,"Ін'єкція (24 кр.)"]];
+  for(;;){const c=await choose([...goods.map(g=>g[3]),'Піти'],`Торговець (кредитів: ${p.credits})`);if(c===3)break;
+    const g=goods[c];if(p.credits<g[2]){bad('Не вистачає кредитів.');continue}p.credits-=g[2];addItem(p,g[0],g[1]);good('Куплено.')}},
+async function wounded(){rule('ПОДІЯ: Поранений побратим','yellow');narrate('У воронці лежить брат з іншої роти. Нога розтрощена. «Не залишай… мене…»');
+  const p=G.player,c=await choose(["Віддати ін'єкцію","Допомогти дістатися укриття (−5 здоров'я)","Дарувати швидку смерть (Обов'язок)"]);
+  if(c===0&&useItem(p,'medkit')){G.flags.mercy++;addFaith(p,1);gainXp(p,25);good('Він виживає й шепоче благословення. Віра +1.')}
+  else if(c===0){bad('У вас немає ін\'єкцій. Ви лишаєте йому свою флягу.')}
+  else if(c===1){hurt(p,5);G.flags.mercy++;addFaith(p,1);gainXp(p,25);good('Ви тягнете його на собі. Він виживе. Віра +1.')}
+  else{G.flags.duty++;addDoubt(p,1);warn('Вистріл — і тиша. Його очі закриті. Сумнів +1.')}},
+async function duel(){rule('ПОДІЯ: Виклик на поєдинок','red');narrate('З-за колони виходить закутий у лати воїн і б\'є кулаком у нагрудник. Переможцю — трофеї.');
+  if(await choose(['Прийняти виклик','Обійти стороною'])===0)await gfight(G.mission<3?'ork_brute':G.mission<6?'renegade_vet':'chaos_knight');else info('Ви обираєте розсудливість.')},
+async function vigil(){rule('ПОДІЯ: Нічна варта','yellow');narrate('Поки світ горить, ви знаходите щілину в стіні — дві години тиші.');
+  const p=G.player,c=await choose(["Поспати (+12 здоров'я)",'Чергувати й молитися (Віра, ризик)']);
+  if(c===0){heal(p,12);good('Сон без снів. +12 здоров\'я.')}
+  else{const [ok]=await faithTest(p,11);if(ok){addFaith(p,2);good('Молитва лягає рівно. Віра +2.')}else{addDoubt(p,1);bad('Слова розсипаються. Сумнів +1.')}}},
+async function tripwire(){rule('ПОДІЯ: Коридор із пасткою','yellow');narrate('Тонка нитка блищить у напівтемряві. Далі — ряд прихованих стволів.');
+  const p=G.player,c=await choose(['Пройти обережно (Спритність)','Розрядити пастку (Інтуїція)']),st=c===0?'agility':'intuition',roll=d(20),t=roll+stat(p,st);
+  info(`d20=${roll} + ${stat(p,st)} = ${t} проти 13`);
+  if(t>=13||roll===20){gainXp(p,20);good('Пастка розряджена. +20 досвіду.')}else{const dm=hurt(p,4+d(5));bad(`Спрацьовує! −${dm} здоров'я.`)}},
+async function graffiti(){rule('ПОДІЯ: Напис на стіні','red');narrate('Свіжа багряна фраза на стіні: «ВИ НЕ ПЕРШИЙ. ВИ НЕ ОСТАННІЙ». Під нею — сині лати без власника.');
+  const p=G.player,[ok,r]=await faithTest(p,12);info(`Випробування Віри: d20=${r} + ${stat(p,'faith')} проти 12`);
+  if(ok){addFaith(p,1);good('Ви стираєте напис долонею в рукавиці. Віра +1.')}else{addDoubt(p,1);bad('Слова вростають у думки. Сумнів +1.')}},
+);
+const FACTION_EVENTS={
+ ork:[async function banner_ork(){rule('ПОДІЯ: Орочий штандарт','yellow');narrate('Над барикадою майорить штандарт із черепів. Якщо його зрубати, орда на хвилину розгубиться.');
+   const p=G.player,roll=d(20),t=roll+stat(p,'strength');
+   if(await choose(['Зрубати штандарт (Сила)','Не ризикувати'])===0){info(`d20=${roll} + ${stat(p,'strength')} = ${t} проти 13`);
+     if(t>=13||roll===20){p.credits+=30;gainXp(p,30);good('Штандарт падає. Орда зойкає. +30 кр., +30 досвіду.')}else{await gfight('ork_grunt','ork_grunt')}}}],
+ cult:[async function confessional(){rule('ПОДІЯ: Сповідальня Хаосу','red');narrate('Дерев\'яна кабінка, а в ній — шепіт, який знає ваше ім\'я.');
+   const p=G.player,c=await choose(['Вислухати (дізнатися таємниці)','Спалити кабінку вогнем']);
+   if(c===0){gainXp(p,35);addDoubt(p,1);warn('Ви дізнаєтеся розташування схрону. Але й шепіт залишається. +35 досвіду, Сумнів +1.')}else{addFaith(p,1);good('Полум\'я очищає. Віра +1.')}}],
+ mech:[async function dormant(){rule('ПОДІЯ: Сплячий мрець','yellow');narrate('Вічний золотий мрець стоїть нерухомо. Очі ледь жевріють. Ще не прокинувся.');
+   const p=G.player,c=await choose(['Прокрастися повз (Спритність)','Ударити першим (бій)']);
+   if(c===1)await gfight('mech_dead');else{const roll=d(20),t=roll+stat(p,'agility');info(`d20=${roll} + ${stat(p,'agility')} = ${t} проти 12`);
+     if(t>=12){gainXp(p,25);good('Ви минаєте його тихо. +25 досвіду.')}else{bad('Скрипить плита — і він прокидається!');await gfight('mech_dead')}}}],
+ renegade:[async function letters(){rule('ПОДІЯ: Листи відступників','yellow');narrate('У наплічнику мертвого відступника — листи додому. «Нас кинули. Командор не відповідає на вокс».');
+   const p=G.player,c=await choose(['Прочитати до кінця','Спалити не читаючи']);
+   if(c===0){G.flags.mercy++;addDoubt(p,1);gainXp(p,25);warn('Вони не були єретиками. Вони були покинуті. Сумнів +1, +25 досвіду.')}else{G.flags.duty++;info('Папір згорає. Питання лишаються.')}}],
+ station:[async function terminal(){rule('ПОДІЯ: Мертвий термінал','yellow');narrate('Термінал блимає зеленим. Крізь шум видно мапу кают і схованку припасів.');
+   const p=G.player,roll=d(20),t=roll+stat(p,'skill');
+   if(await choose(['Зламати доступ (Вміння)','Пройти мимо'])===0){info(`d20=${roll} + ${stat(p,'skill')} = ${t} проти 13`);
+     if(t>=13||roll===20){addItem(p,'grenade',2);addItem(p,'medkit',1);good('Схованка відкрита: +2 гранати, +1 ін\'єкція.')}else{bad('Тривога! Дрони вже летять.');await gfight('drone','drone')}}}],
+ inq:[async function reliquary(){rule('ПОДІЯ: Релікварій','yellow');narrate('У нішах — запечатані скриньки зі знаком Інквізиції. Одна не замкнена.');
+   const p=G.player,c=await choose(['Узяти кредити (80 кр.)','Узяти освячене масло (+Віра, −Сумнів)']);
+   if(c===0){p.credits+=80;good('+80 кр.')}else{addFaith(p,2);addDoubt(p,-1);good('Масло пахне ладаном. Віра +2, Сумнів −1.')}}],
+ plague:[async function well(){rule('ПОДІЯ: Криниця','yellow');narrate('Єдина чиста на вигляд криниця. Вода гойдається, наче дихає.');
+   const p=G.player,c=await choose(['Випити (Витривалість)',"Знезаразити ін'єкцією-мастилом",'Пройти мимо']);
+   if(c===0){const roll=d(20),t=roll+stat(p,'endurance');info(`d20=${roll} + ${stat(p,'endurance')} = ${t} проти 12`);if(t>=12){heal(p,10);good('Вода чиста. +10 здоров\'я.')}else{hurt(p,8);bad('Горло горить. −8 здоров\'я.')}}
+   else if(c===1&&useItem(p,'medkit')){addFaith(p,1);heal(p,15);good('Очищена вода. +15 здоров\'я, Віра +1.')}else if(c===1)bad('Немає ін\'єкцій.')}],
+ chaos:[async function whispers_black(){rule('ПОДІЯ: Шепіт чорного сонця','red');narrate('Світло з небес — чорне. Воно говорить вашим голосом: «Склади меч. Тут твій дім».');
+   const p=G.player,[ok,r]=await faithTest(p,13);info(`Випробування Віри: d20=${r} + ${stat(p,'faith')} проти 13`);
+   if(ok){addFaith(p,2);addDoubt(p,-1);good('Ви відповідаєте літанією. Віра +2, Сумнів −1.')}else{addDoubt(p,2);bad('Голос лишається в голові. Сумнів +2.')}}],
+};
 async function randomEvent(faction){
-  const location={ork:'ash-city',cult:'silent-bells',mech:'eternal-tomb'}[faction];
+  const location={ork:'ash-city',cult:'silent-bells',mech:'eternal-tomb',renegade:'lost-company',station:'dead-station',plague:'plague-fields',inq:'inq-crypt',chaos:'black-sun'}[faction];
   if(Math.random()<.3){showScene(location);rule('ПОДІЯ: ЗАСІДКА!','red');narrate('Тиша виявляється оманливою — з руїн виринають тіні!');
-    const pool={ork:['ork_grunt','ork_grunt'],cult:['cultist','cultist'],mech:['mech_scarab','mech_scarab','mech_scarab']};await gfight(...pool[faction])}
+    const pool={ork:['ork_grunt','ork_grunt'],cult:['cultist','cultist'],mech:['mech_scarab','mech_scarab','mech_scarab'],renegade:['renegade','renegade'],station:['drone','drone','drone'],plague:['plague_zombie','plague_zombie'],inq:['warp_hound','warp_hound'],chaos:['cultist','warp_hound','warp_hound']};await gfight(...pool[faction])}
   else{
-    const event=pick(EVENTS);
+    const event=pick(EVENTS.concat(FACTION_EVENTS[faction]||[]));
     showScene(event.name==='rest'?'field-rest':location);
     await event();
   }
@@ -619,14 +698,25 @@ const SCENE_ART={
   "whisper-altar": ["Вівтар Шепоту","Вівтар із чорного скла відкидає багряні відблиски на стіни крипти."],
   "eternal-console": ["Консоль Вічних","Зелені й золоті кристали висять над консоллю в залі з чорного металу."],
   "field-rest": ["Привал","Лицар у синіх латах відпочиває при свічках біля щита та спорядження."],
-  "fallen-knight": ["Полеглий щит","Порожній шолом та щит із гербом ордену лежать серед попелу."]
+  "fallen-knight": ["Полеглий щит","Порожній шолом та щит із гербом ордену лежать серед попелу."],
+  "lost-company": ["Кроас-Мінор","Руїни бастіону загубленої роти.","ash-city"],
+  "dead-station": ["Станція «Аргус»","Мертві коридори орбітальної станції.","eternal-tomb"],
+  "station-core": ["Розум Станції","Серце станції, де блимають сотні очей-моніторів.","ancient-guardian"],
+  "bone-desert": ["Пустеля Черепів","Дикуни виходять із диму серед гір брухту.","ash-city"],
+  "urgash": ["Урґаш Трощило","Орчий вождь на машині з черепів.","scrap-warlord"],
+  "inq-crypt": ["Крипти Інквізиції","Вівтар у криптах, де зберігаються докази.","whisper-altar"],
+  "inq-heretic": ["Архієретик Феодор","Сліпий жрець у багряному світлі.","crimson-priest"],
+  "plague-fields": ["Чумні Поля","Опале село під гниючою мрякою.","silent-bells"],
+  "plague-lord": ["Лорд Мору","Вежа зі сплавлених тіл.","ancient-guardian"],
+  "black-sun": ["Берег Чорного Сонця","Чорне скло та руїни ковчега.","bridge-of-sorrow"],
+  "kasian-fortress": ["Фортеця Касіана","Башти з чорного скла під чорним сонцем.","eternal-console"]
 };
 function showScene(id){
   // Візуал поточного етапу закріплений над сіткою (не прокручується); зображення цілком у кадрі
-  const [caption,description]=SCENE_ART[id];
+  const [caption,description,file]=SCENE_ART[id];
   const st=document.getElementById('stage'),img=document.getElementById('stage-img');
   img.onerror=()=>{st.hidden=true};
-  img.src='art/'+id+'.jpg';img.alt=description;
+  img.src='art/'+(file||id)+'.jpg';img.alt=description;
   document.getElementById('stage-cap').textContent=caption;
   st.hidden=false;
 }
@@ -635,7 +725,7 @@ function showScene(id){
 function banner(t,s){line('═'.repeat(48),'center blue bold');line(esc(t),'center blue bold');line(esc(s),'center blue ital');line('═'.repeat(48),'center blue bold')}
 async function debrief(supply=true,xp=60,credits=40){
   const p=G.player;rule('ПІСЛЯ БОЮ: Покаяння та Звіт','green');
-  p.hp=maxHp(p);addFaith(p,3);addDoubt(p,-3);good('Апотекарії залатали броню, капелан приймає сповідь. Здоров\'я відновлено, Віра +3, Сумнів −3.');
+  const dd=G.mission>=3?5:3;p.hp=maxHp(p);addFaith(p,3);addDoubt(p,-dd);good(`Апотекарії залатали броню, капелан приймає сповідь. Здоров'я відновлено, Віра +3, Сумнів −${dd}.`);
   if(supply){addItem(p,'bolt_ammo',12);addItem(p,'grenade',1);addItem(p,'medkit',1);good('Поповнення: +12 набоїв, +1 граната, +1 ін\'єкція.')}
   else warn('Командор мовчить. Квартирмейстер відмовляє у поповненні — «за наказом».');
   p.credits+=credits;line('<span class="yellow">Винагорода ордену: +'+credits+' кр. (разом '+p.credits+')</span>');
@@ -696,7 +786,7 @@ async function(){narrate('Дзвіниця. На вершині, серед мо
   await gfight('cult_priest','cultist','cultist');litany('Дзвони замовкли. Хай спочиває їхній прах')},
 async function(){await debrief(true,80,60)},
 ]},
-{faction:'mech',art:['eternal-tomb','eternal-tomb','eternal-console','eternal-tomb','ancient-guardian','epilogue'],steps:[
+{faction:'mech',art:['eternal-tomb','eternal-tomb','eternal-console','eternal-tomb','ancient-guardian','field-rest'],steps:[
 async function(){banner('МІСІЯ III','ПРОБУДЖЕННЯ ВІЧНИХ');
   narrate('На мертвому світі Некрос вперше за шість тисяч років прокинулася гробниця Вічних — золоті механічні мерці з холодними зеленими очима. Якщо Страж Некрополя прокинеться повністю, він підніме цілі армії. Ви — єдиний, хто може дістатися Серця Гробниці вчасно.','Некрос');
   if(G.flags.lira_ally)say('Ліра','Брате, це я — з архіву! Я простежила карти й коди Вічних. Якщо вам знадобиться допомога з консоллю — я поруч.','green');
@@ -716,17 +806,213 @@ async function(){narrate('Серце Гробниці. На золотому т�
   if(f.weak_point_known){g.armor=3;g.regen=0;good('Слабке місце, виявлене Лірою, робить Стража вразливим: броня та відновлення зламані.')}
   else if(f.artifact_used){g.hp=g.maxHp=Math.floor(g.maxHp*.7);g.regen=1;warn('Підкорений протокол послабив Стража, але ціна була високою.')}
   await gfight(g)},
-async function(){
-  const p=G.player,f=G.flags;rule('ЕПІЛОГ','');let title,text,st;
-  if(p.doubt>=7||f.chaos_gifts>=2){title='ПАДІННЯ В ТІНЬ';st='red';text='Ви перемогли, але шепіт Хаосу в голові вже не змовкає. Орден зустрічає вас шанобливо, та Інквізитор довго дивиться вам у очі… Сині лати здаються важчими, ніж будь-коли. Хтось у темряві вже вимовляє ваше нове ім\'я.'}
-  else if(f.mercy>f.duty){title='ЩИТ НАРОДУ';st='green';text='Ви повертаєтесь додому не лише як воїн, а як символ. Врятовані вами люди складають вірші, діти малюють ваш знак на стінах. Командор мовчить, та його погляд теплішає. Імперія мерехтить — але поки ви живі, вона не згасне.'}
-  else if(f.duty>f.mercy){title='МЕЧ ВЛАДИКИ';st='blue';text='Ви виконали все до останнього слова. Орден ставить вас у приклад. Ваше ім\'я вирізають на мармурі Залу Героїв — поряд з іменами тих, кого ви не змогли врятувати. Дисципліна пануватиме вічно. Чи дозволите ви собі колись згадати їхні обличчя?'}
-  else{title='САПФІРОВА ВІРНІСТЬ';st='cyan';text='Ви завжди знаходили межу між наказом та совістю. Орден шанує вас — не за слухняність, а за мудрість. Попереду нові війни, та ви йдете до них із чистим серцем.'}
-  narrate(text,title);line('<b class="'+st+'">КІНЦІВКА: '+esc(title)+'</b>');
-  line(`Вбито ворогів: ${p.kills} · Милосердя ${f.mercy} · Обов'язок ${f.duty} · Сумнів ${p.doubt}/10 · Віра ${p.faithPool}/${maxFaith(p)}`);
-  litany('Слава Безсмертному Владиці. Хай Сапфірові Щити не згаснуть');G.finished=true;await pause('До головного меню')},
+async function(){await debrief(true,100,80);narrate('Орден отримує нове повідомлення: колишній капітан Щитів, Касіан Морн, оголошений ренегатом. Рота «Блакитний Рубіж» не відповідає. Ваші наступні кроки — у пошуках загубленої роти.','Новий наказ')},
 ]},
 ];
+// ---- Побічні квести ----
+const DIARY=[
+ 'Перший уривок. Почерк брата Кроаса: «Капітан Касіан став іншим після Чорного Сонця. Він шепоче зі своїм відображенням».',
+ 'Другий уривок. «Я бачив, як Касіан молиться — але не Владиці. Його рука на мечі чорніє. Кому я скажу?»',
+ 'Третій уривок. «Якщо хтось читає це — Касіан слабкий лише в одному: він не перестає боятися втратити Орден. Нагадайте йому про це».',
+];
+async function diary(n){
+  if(G.flags.diary>=n)return;
+  narrate('Серед уламків лежить обгорілий щоденник зі знаком Сапфірового Щита.','Знахідка');
+  if(await choose(['Узяти уривок щоденника','Залишити — немає часу'])===0){G.flags.diary=n;line('<span class="yellow">✦ Завдання «Щоденник брата Кроаса»: '+n+'/3</span>');line('<i class="dim">'+esc(DIARY[n-1])+'</i>');gainXp(G.player,15)}
+}
+function questLog(){
+  const f=G.flags,L=[];
+  L.push(['Щоденник брата Кроаса',f.diary_done?'виконано':f.diary>0?`уривків: ${f.diary}/3 — у місії IX знайдіть, куди вони ведуть`:'не розпочато (шукайте щоденник на полях битв)']);
+  L.push(['Кристали архіву ('+(f.lira_ally?'Ліра':'архіваріус Мелхіор')+')',f.archive_done?'виконано':f.archive>0?`кристалів: ${f.archive_parts}/2`:'не розпочато']);
+  L.push(['Борг контрабандиста Гаррека',f.garrek===0?'не розпочато':f.garrek===1?'ящик везли — розрахунок ще попереду':f.garrek===2?'ви його обікрали':f.garrek===3?'ви відмовилися':f.garrek===4?'виконано':'закрито']);
+  L.push(['Сирітка Мара',f.mara===0?'не розпочато':f.mara===1?'вона у безпеці':f.mara===2?'ви залишили її':'закрито']);
+  rule('ЖУРНАЛ ЗАВДАНЬ','yellow');
+  for(const [n,s] of L)line('<b>'+esc(n)+':</b> <span class="dim">'+esc(s)+'</span>');
+}
+async function epilogue(){
+  const p=G.player,f=G.flags;rule('ЕПІЛОГ','');let title,text,st;
+  if(p.doubt>=7||f.chaos_gifts>=2){title='ПАДІННЯ В ТІНЬ';st='red';text='Ви перемогли, але шепіт Хаосу в голові вже не змовкає. Орден зустрічає вас шанобливо, та Інквізитор довго дивиться вам у очі… Хтось у темряві вже вимовляє ваше нове ім\'я.'}
+  else if(f.kasian==='spared'&&f.mercy>=f.duty){title='ПОВЕРНЕННЯ ПОЛЕГЛОГО';st='green';text='Ви залишили Касіана живим — і Орден його не простив. Але ви стали першим, хто повернув Щит із прірви. Людей, яких ви рятували, тепер більше, ніж ворогів. Це — нова війна, і вона вам до душі.'}
+  else if(f.mercy>f.duty){title='ЩИТ НАРОДУ';st='green';text='Ви повертаєтесь додому не лише як воїн, а як символ. Врятовані вами люди складають вірші, діти малюють ваш знак на стінах. Командор мовчить, та його погляд теплішає.'}
+  else if(f.duty>f.mercy){title='МЕЧ ВЛАДИКИ';st='blue';text='Ви виконали все до останнього слова. Орден ставить вас у приклад. Ваше ім\'я вирізають на мармурі Залу Героїв — поряд з іменами тих, кого ви не змогли врятувати.'}
+  else{title='САПФІРОВА ВІРНІСТЬ';st='cyan';text='Ви завжди знаходили межу між наказом та совістю. Орден шанує вас — не за слухняність, а за мудрість. Попереду нові війни, та ви йдете до них із чистим серцем.'}
+  narrate(text,title);line('<b class="'+st+'">КІНЦІВКА: '+esc(title)+'</b>');
+  const fates=[];
+  if(f.mara===1)fates.push('Мара росте в монастирі й малює ваш знак на кожному аркуші.');else if(f.mara===2)fates.push('Мара вижила сама. Ви про це ніколи не дізнаєтеся.');
+  if(f.vale_spared)fates.push('Вейл став капеланом покинутих. Ви іноді отримуєте від нього листа.');else if(f.vale_dead)fates.push('Про Вейла пишуть: «Страчений за дезертирство». Ви читаєте і мовчите.');
+  if(f.diary_done)fates.push('Щоденник Кроаса передано до архіву. Його ім\'я нарешті вписано в Книгу.');
+  if(f.archive_done)fates.push('Кристали архіву розшифровано: Орден дізнався правду про Чорне Сонце.');
+  if(f.garrek===4)fates.push('Гаррек відкрив крамницю на Кроас-Мінор. Для вас — завжди знижка.');
+  if(f.valerian_defied)fates.push('Командор Валеріан узяв догану на себе. Між вами мовчазна повага.');
+  for(const t of fates)line('<span class="dim">· '+esc(t)+'</span>');
+  line(`Вбито ворогів: ${p.kills} · Милосердя ${f.mercy} · Обов'язок ${f.duty} · Сумнів ${p.doubt}/10 · Віра ${p.faithPool}/${maxFaith(p)}`);
+  litany('Слава Безсмертному Владиці. Хай Сапфірові Щити не згаснуть');G.finished=true;await pause('До головного меню');
+}
+const who=()=>G.flags.lira_ally?'Ліра':'Архіваріус Мелхіор';
+const MISSIONS_EXTRA=[
+// ===== IV =====
+{faction:'renegade',art:['lost-company','lost-company','lost-company','lost-company','lost-company','field-rest'],steps:[
+async function(){banner('МІСІЯ IV','ЗАГУБЛЕНА РОТА');
+  narrate('Світ Кроас-Мінор. Рота «Блакитний Рубіж» не виходить на зв\'язок вже три тижні. Ваше завдання — знайти її або того, хто її знищив.','Кроас-Мінор');
+  say('Командор Валеріан','Це не прохання, брате. Якщо вони дезертири — виконай вирок.','red');
+  narrate('На посадковому майданчику вас перестрічає хитрий контрабандист: «Гаррек, до послуг. Є ящик, його треба довезти шахтарям на станцію «Аргус». Заплачу з відсотками».','Гаррек');
+  const c=await choose(['Взяти ящик (Гаррек: +40 кр. зараз)','Відмовитися: Орден не возить контрабанду']);
+  if(c===0){G.flags.garrek=1;G.player.credits+=40;line('<span class="yellow">✦ Завдання «Борг Гаррека»: доставте ящик на станцію (місія V). +40 кр.</span>')}else{G.flags.garrek=3;G.flags.duty++;info('Гаррек знизує плечима й зникає в натовпі.')}},
+async function(){narrate('Серед руїн схованок вас зустрічають колишні гвардійці з відчуженими обличчями. Вони вже не схожі на лояльних.');await gfight('renegade','renegade','renegade');
+  narrate('У розбитій їдальні в кутку з-під плащ-накидки визирає дитина — дівчинка років восьми. «Я Мара. Тато був у роті… вони його забрали».','Мара');
+  const c=await choose(['Взяти Мару з собою до евакуаційного пункту (Милосердя)','Залишити її — ви не нянька (Обов\'язок)']);
+  if(c===0){G.flags.mara=1;G.flags.mercy++;addFaith(G.player,1);line('<span class="yellow">✦ Завдання «Сирітка Мара»: вона у безпеці.</span>')}else{G.flags.mara=2;G.flags.duty++;addDoubt(G.player,1);warn('Ви відвертаєтесь, але плач ще довго лунає за спиною. Сумнів +1.')}
+  await diary(1)},
+async function(){rule('МОРАЛЬНИЙ ВИБІР: Сержант Вейл','yellow');
+  narrate('У каплиці — поранений сержант Вейл із роти «Блакитний Рубіж», вкритий власною кров\'ю. «Командор кинув нас, коли ми просили підкріплення. Я лише хотів вивести хлопців із кільця».');
+  const p=G.player,f=G.flags,c=await choose(['Виконати вирок: дезертир є дезертир (Обов\'язок)','Вислухати й відпустити — ви не суддя (Милосердя)','Узяти з собою як провідника (Сумнів, але допомога)'],'Рішення');
+  if(c===0){f.duty+=2;f.vale_dead=true;addFaith(p,1);p.credits+=30;info('Один вистріл. Його сумка — 30 кр. Командор не питатиме. Віра +1.')}
+  else if(c===1){f.mercy+=2;f.vale_spared=true;addFaith(p,1);good('«Дякую, брате». Він іде на південь — до людей, які не питатимуть про його минуле. Віра +1.')}
+  else{f.vale_spared=true;f.mercy++;addDoubt(p,1);warn('Вейл веде вас потаємними ходами. Сумнів +1: чи правильно це?')}},
+async function(){narrate('Із руїн виринають ті, хто лишився вірним Центуріону Орсо: загартовані, холодні, відчайдушні.');await gfight('renegade_vet',G.flags.vale_dead?'renegade_vet':'renegade','renegade')},
+async function(){narrate('Центуріон Орсо стоїть на підвищенні в колишньому бастіоні роти. На його латі — стерта емблема Щитів. «Орден нас продав. Чому я маю бути слухняним?»');
+  say('Центуріон Орсо','Скажи Командору: його сапфіровий щит — просто іржа. Ми — те, що лишилося від правди.','red');
+  await gfight('renegade_captain','renegade');litany('Покинуті повернулися до Праху. Хай Владика пробачить обох')},
+async function(){await debrief(true,90,70)},
+]},
+// ===== V =====
+{faction:'station',art:['dead-station','dead-station','dead-station','dead-station','dead-station','station-core','field-rest'],steps:[
+async function(){banner('МІСІЯ V','МЕРТВА СТАНЦІЯ «АРГУС»');
+  narrate('Орбітальна станція «Аргус» зникла з карти на три дні. Тепер вона дрейфує до Кроас-Мінор. Її розум відкрив вогонь по власному екіпажу.','Орбіталь-7');
+  say(who(),'Брате, у архівах станції є кристали з даними про Чорне Сонце. Знайдіть два — і я розшифрую їх для вас.','green');
+  if(G.flags.archive===0){G.flags.archive=1;line('<span class="yellow">✦ Завдання «Кристали архіву»: знайдіть 2 кристали (станція V, крипти VII).</span>')}
+  litany('Літанія Мовчання: «Сталь не відчуває страху. Я — сталь»')},
+async function(){narrate('Шлюз відкривається — і на вас котиться хвиля дронів. У мертвому світлі вони схожі на мух.');await gfight('drone','drone','drone','sec_servitor')},
+async function(){rule('ПОДІЯ: Склад станції','yellow');
+  const p=G.player,f=G.flags;
+  if(f.garrek===1){narrate('За контейнерами — шахтарі зі знаками Гаррека. «Ящик? Давно чекаємо».','Шахтарі');
+    const c=await choose(['Віддати ящик, як домовлено','Відкрити ящик і взяти собі (ризик)']);
+    if(c===0){f.garrek=4;p.credits+=120;good('Шахтарі розплачуються. +120 кр. Гаррек більше не ворог.')}
+    else{f.garrek=2;addItem(p,'grenade',3);addItem(p,'medkit',2);addDoubt(p,1);warn('У ящику — гранати й ін\'єкції. Гаррек запам\'ятає це. +3 гранати, +2 ін\'єкції, Сумнів +1.')}}
+  else narrate('Склад розграбований. Лише кілька ящиків ще цілі.','Склад');
+  if(f.archive>0&&f.archive_parts<1){narrate('У шафі серверної — запечатаний кристал із клеймом архіву.','Кристал');
+    if(await choose(['Забрати кристал','Залишити'])===0){f.archive_parts=Math.max(f.archive_parts,1);line('<span class="yellow">✦ Кристали архіву: '+f.archive_parts+'/2</span>');gainXp(p,15)}}},
+async function(){rule('МОРАЛЬНИЙ ВИБІР: Кріо-відсік','yellow');
+  narrate('Станція підживлює або криокапсули з двадцятьма шахтарями, або головний реактор. Не обидва. Розум станції ще борониться — якщо його послабити, він слабшатиме й далі.');
+  const p=G.player,f=G.flags,c=await choose(['Підтримати кріо-відсік: шахтарі виживуть (Милосердя)','Перенаправити живлення на реактор: ослабити Розум (Обов\'язок)'],'Рішення');
+  if(c===0){f.mercy+=2;f.station_saved=true;addFaith(p,2);good('Двадцять людей виживають. Віра +2. Розум станції сильніший.')}
+  else{f.duty+=2;addDoubt(p,1);gainRelic('void_charm');bad('Криокапсули гаснуть одна за одною. Ви лишаєте чудовиську менше сил. Сумнів +1.')}},
+async function(){narrate('Просторими коридорами реактора рухаються охоронці — сервітори, що слухають лише один голос.');await gfight('sec_servitor','drone','drone','sec_servitor')},
+async function(){narrate('Серце станції. Монітори стінами показують очі. «ВИ… БУДЕТЕ… ЧАСТИНОЮ… МЕНЕ».');
+  const f=G.flags,g=makeEnemy('station_core',tier());
+  if(!f.station_saved){g.hp=g.maxHp=Math.floor(g.maxHp*.7);g.regen=1;good('Без живлення Розум ослаблений.')}
+  await gfight(g,'drone');gainXp(G.player,40);litany('Станція мовчить. Хай екіпаж спочиває з миром')},
+async function(){await debrief(true,100,80)},
+]},
+// ===== VI =====
+{faction:'ork',art:['bone-desert','bone-desert','bone-desert','bone-desert','urgash','field-rest'],steps:[
+async function(){banner('МІСІЯ VI','ПУСТЕЛЯ ЧЕРЕПІВ');
+  narrate('Світ Скальд. Орда зеленошкірих очолив вождь Урґаш Трощило: машини з іржі, гори черепів. Вони йдуть до міста з тридцятьма тисячами живих.','Скальд');
+  if(G.flags.mara===1){narrate('З вашого кишенькового вокса долинає голос Мари: «Малюю вас. Бережіть себе, брате».','Лист від Мари');gainRelic('mara_charm')}
+  litany('Літанія Праведного Гніву: «Гнів — це сталь, що не іржавіє»');await diary(2)},
+async function(){narrate('Орки виходять із димної мли, гупаючи в залізні дошки. Попереду — нобз із молотом, позаду — гураган грунтів.');await gfight('ork_nob','ork_grunt','ork_grunt')},
+async function(){rule('МОРАЛЬНИЙ ВИБІР: Полонені','yellow');
+  narrate('Орки тримають полонених цивільних із міста на дерев\'яних клітках. Ви можете використати їх як приманку, щоб розколоти ряди орків. Або атакувати в лоб — ціною своїх сил.');
+  const p=G.player,f=G.flags,c=await choose(['Використати полонених як приманку (Обов\'язок, Сумнів)','Атакувати табір напряму (Милосердя, важчий бій)'],'Рішення');
+  if(c===0){f.duty+=2;addDoubt(p,2);p.credits+=40;bad('Орда рветься за приманкою. Табір розколотий. Вони загинули. Сумнів +2, +40 кр.');await gfight('ork_nob','ork_grunt')}
+  else{f.mercy+=2;addFaith(p,2);good('Ви кидаєтесь у вогонь. Клітки відчинені. Віра +2.');await gfight('ork_nob','ork_nob','ork_grunt','ork_grunt')}},
+async function(){narrate('Далі — валка важких машин. Ще хвилина — і вони зрівняють шлях із землею.');await gfight('ork_nob','ork_brute','ork_grunt')},
+async function(){narrate('Урґаш Трощило їде на колесах із сотні черепів. Над ним гойдається штандарт із шоломами ваших побратимів.');
+  say('Урґаш Трощило','Ти синій! Ти на моїй землі! Я твій череп на штандарт почеплю!','green');await gfight('ork_warboss','ork_grunt');litany('Вождь упав. Скальд — вільний')},
+async function(){await debrief(true,110,90)},
+]},
+// ===== VII =====
+{faction:'inq',art:['inq-crypt','inq-crypt','inq-crypt','inq-crypt','inq-heretic','field-rest'],steps:[
+async function(){banner('МІСІЯ VII','КРИПТИ ІНКВІЗИЦІЇ');
+  narrate('Під монастирем Святого Авгора — крипта Інквізиції. Там зберігаються докази проти кожного, хто колись зрадив Владику. Хтось відчинив її зсередини.','Авгор');
+  say('Командор Валеріан','Тепер ти бачиш: навіть Інквізиція не вберіглася. Не вір нікому, брате.','red');
+  litany('Літанія Недовіри: «Лише сталь не зраджує»')},
+async function(){narrate('Із темряви вистрибують варп-гончаки, а за ними поспішають ревнителі в обвислих рясах.');await gfight('warp_hound','warp_hound','inq_zealot')},
+async function(){rule('МОРАЛЬНИЙ ВИБІР: В\'язень Малахій','yellow');
+  narrate('У камері — зв\'язаний Інквізитор Малахій. «Звільни мене, брате. Я знаю, де прихований Феодор. Я знаю, чому Касіан впав».');
+  const p=G.player,f=G.flags,c=await choose(['Звільнити Малахія (довіра, ризик)','Допитати його силою: дізнатися все (Сумнів)','Залишити в камері й піти далі (Обов\'язок)'],'Рішення');
+  if(c===0){f.mercy++;f.malachi_freed=true;addFaith(p,1);gainRelic('inquisitor_seal');say('Малахій','Дякую. Феодор — у вівтарній залі. Він сліпий, та відчуває страх.','green')}
+  else if(c===1){f.duty++;addDoubt(p,1);gainXp(p,40);warn('Він розповідає про Касіана — і більше нічого не просить. Сумнів +1, +40 досвіду.')}
+  else{f.duty++;info('Ви ідете далі. Двері замикаються за вами.')}
+  if(f.archive>0&&f.archive_parts<2&&await choose(['Узяти кристал із сейфу','Пройти повз'],'Кристал архіву')===0){f.archive_parts=2;line('<span class="yellow">✦ Кристали архіву: 2/2</span>');gainXp(p,15)}},
+async function(){narrate('У коридорі, оббитому свинцем, стоять ряди одержимих ревнителів. Усі дивляться крізь вас.');await gfight('inq_zealot','inq_zealot','warp_hound')},
+async function(){narrate('Архієретик Феодор Сліпий стоїть у вівтарній залі. Порожні очі жеврять багряним. «Я бачу твій страх, синій. Дай його мені».');
+  say('Феодор Сліпий','Ти бачиш істину? Ні. Лише світло. І воно згасне.','red');
+  const g=makeEnemy('inq_boss',tier());if(G.flags.malachi_freed){g.hp=g.maxHp=Math.floor(g.maxHp*.85);good('Малахій відвертає увагу Феодора. Той слабшає.')}
+  await gfight(g,'inq_zealot');litany('Феодор мовчить. Крипта знову запечатана')},
+async function(){await debrief(true,120,100)},
+]},
+// ===== VIII =====
+{faction:'plague',art:['plague-fields','plague-fields','plague-fields','plague-fields','plague-lord','field-rest'],steps:[
+async function(){banner('МІСІЯ VIII','ЧУМНІ ПОЛЯ');
+  narrate('Світ Орлан. Одне село — потім друге — потім ціла провінція: хвороба, що тягне людей до землі. Її джерело — Лорд Мору Гнилобор.','Орлан');
+  litany('Літанія Очищення: «Вогонь — це милосердя»');
+  if(G.flags.garrek===4||G.flags.garrek===1){narrate('На околиці — візок Гаррека. Він із жовтою пов\'язкою, але живий. «Брате! Беріть, що треба. Для вас — по-старому».','Гаррек');
+    const p=G.player;for(;;){const c=await choose(["Ін'єкція (15 кр.)",'Набої ×10 (8 кр.)','Гранати ×2 (24 кр.)','Піти'],'Гаррек');if(c===3)break;const g=[['medkit',1,15],['bolt_ammo',10,8],['grenade',2,24]][c];if(p.credits<g[2]){bad('Бракує кредитів.');continue}p.credits-=g[2];addItem(p,g[0],g[1])}}
+  else if(G.flags.garrek===2){narrate('Двоє найманців Гаррека чекають біля вугілля: «Ти обікрав нашого боса. Він просив передати».','Борг');await gfight('renegade','renegade')}},
+async function(){narrate('Тіла піднімаються самі, повільно, наче по команді. Їхні очі — біла каша.');await gfight('plague_zombie','plague_zombie','plague_zombie','plague_bearer')},
+async function(){rule('МОРАЛЬНИЙ ВИБІР: Село Овраг','yellow');
+  narrate('Село Овраг ще живе, але половина жителів уже хворіє. Лікарів немає, карантин — єдиний шанс інших сіл. Або спробувати врятувати всіх.');
+  const p=G.player,f=G.flags,c=await choose(['Спалити село: карантин (Обов\'язок)','Лишитися й лікувати (ризик, Милосердя)','Дати жителям шанс піти у сховище на пів дня'],'Рішення');
+  if(c===0){f.duty+=2;addDoubt(p,2);bad('Дим сягає неба. Тиша після нього довша за крик. Сумнів +2.')}
+  else if(c===1){f.mercy+=2;f.plague_cure=true;const dm=hurt(p,6+d(6));addFaith(p,2);gainRelic('plague_ward');good(`Ви лишаєтесь. −${dm} здоров'я від хвороби, Віра +2.`)}
+  else{f.mercy++;f.duty++;const [ok]=await faithTest(p,12);if(ok){addFaith(p,1);good('Півдня — достатньо. Віра +1.')}else{addDoubt(p,1);bad('Вони вмирають по дорозі. Сумнів +1.')}}
+  await diary(3)},
+async function(){narrate('Чумоносці виходять до вас рівним строєм. Перед ними — гнилий прапор, під ногами — болото.');await gfight('plague_bearer','plague_bearer','plague_zombie')},
+async function(){narrate('Лорд Мору Гнилобор: вежа зі сплавлених тіл. Його гул — наче хор сотень голосів. «Приєднайся…».');
+  const g=makeEnemy('plague_lord',tier());if(G.flags.plague_cure){g.regen=1;good('Ліки, які ви залишили селянам, послабили його джерело.')}
+  await gfight(g,'plague_zombie');litany('Хвороба спинилась. Орлан дихає')},
+async function(){await debrief(true,130,110)},
+]},
+// ===== IX =====
+{faction:'chaos',art:['black-sun','black-sun','black-sun','black-sun','black-sun','field-rest'],steps:[
+async function(){banner('МІСІЯ IX','БЕРЕГ ЧОРНОГО СОНЦЯ');
+  narrate('Світ Ізмір, прихисток Касіана Морна: колишнього капітана Сапфірових Щитів. Небо над ним чорне. Щось у цьому світлі дивиться на вас.','Ізмір');
+  const p=G.player,f=G.flags;
+  if(f.diary>=3&&!f.diary_done){f.diary_done=true;narrate('Три уривки складаються в карту. За стіною руїн — схованка брата Кроаса: щит, щоденник і лист: «Нагадай йому про страх».','Схованка Кроаса');gainRelic('croas_diary');f.kasian_weak=true;gainXp(p,60)}
+  if(f.archive_parts>=2&&!f.archive_done){f.archive_done=true;say(who(),'Я розшифрувала кристали! Касіан не був одержимим. Він згорів за всіх нас, і Чорне Сонце — це його спокута, що вийшла з-під контролю.','green');f.kasian_weak=true;gainXp(p,60);line('<span class="yellow">✦ Завдання «Кристали архіву» виконано.</span>')}
+  say('Командор Валеріан','Це наш останній бастіон. Ти знищиш його вогнем. Ніяких бесід.','red')},
+async function(){narrate('Берег вкритий чорним склом. Лицарі Хаосу в ньому — наче в дзеркалі.');await gfight('chaos_knight','cultist','cultist','cultist')},
+async function(){rule('МОРАЛЬНИЙ ВИБІР: Ковчег утікачів','yellow');
+  narrate('Серед руїн — переповнений ковчег утікачів. Командор наказує знищити його: «Вони годують Касіана».');
+  say('Командор Валеріан','Спали. Вогонь — єдине милосердя.','red');
+  const p=G.player,f=G.flags,c=await choose(['Виконати наказ: спалити ковчег (Обов\'язок, Сумнів)','Відмовитися та вивести утікачів (Милосердя, Командор розлютиться)'],'Рішення');
+  if(c===0){f.duty+=2;addDoubt(p,3);bad('Ковчег палає. Ви не обертаєтесь. Сумнів +3.')}
+  else{f.mercy+=2;f.valerian_defied=true;addFaith(p,2);good('Ви виводите утікачів. Командор мовчить у воксі. Віра +2.')}},
+async function(){narrate('У руїнах ховаються лицарі. Вони чекають.');await gfight('chaos_knight','chaos_knight','warp_hound')},
+async function(){narrate('Три чорні лицарі стають між вами та брамою. На найбільшому — зламаний сапфіровий щит.');await gfight('chaos_knight','chaos_knight','cult_champion');gainXp(G.player,40)},
+async function(){await debrief(true,140,120)},
+]},
+// ===== X =====
+{faction:'chaos',art:['kasian-fortress','kasian-fortress','kasian-fortress','kasian-fortress','kasian-fortress','epilogue'],steps:[
+async function(){banner('МІСІЯ X','ПАДІННЯ КАСІАНА');
+  narrate('Фортеця Касіана Морна: башти з чорного скла, на вершині — чорне сонце. Ви тут один. Ордену більше немає — лише ви.','Фортеця Касіана');
+  if(G.flags.vale_spared)say('Вейл','Брате, я не забув. Я піду з вами до воріт. Далі — ваша війна.','green');
+  litany('Літанія Кінця: «Сталь довго мовчала. Тепер вона говорить»')},
+async function(){narrate('Біля воріт — вартові. Вейл (якщо живий) прикриває ваш відхід.');await gfight('chaos_knight','chaos_knight','cultist','cultist')},
+async function(){rule('ПОДІЯ: Остання сповідь','yellow');narrate('У залі — стара каплиця Щитів. Свічки ще горять. Тут ви востаннє можете помолитися.');
+  const p=G.player,c=await choose(['Помолитися (Віра +2, Сумнів −2)',"Перев'язати рани (+25 здоров'я)",'Піти одразу']);
+  if(c===0){addFaith(p,2);addDoubt(p,-2);good('Тиха літанія. Віра +2, Сумнів −2.')}else if(c===1){heal(p,25);good("+25 здоров'я.")}},
+async function(){narrate('Остання варта: лицарі, що колись були братами.');await gfight('chaos_knight','chaos_knight','warp_hound')},
+async function(){narrate('Касіан Морн сидить на троні з чорного скла. Його лати — сапфірові від самого початку, але вкриті чорним. «Ти прийшов, брате. Я вже все знав».','Касіан Морн');
+  say('Касіан Морн','Я не перестаю боятися втратити Орден. Ти кінець чи початок?','red');
+  const f=G.flags,g=makeEnemy('kasian',tier());
+  if(f.kasian_weak){g.armor-=2;g.regen=0;good('Слабкість Касіана — його страх. Ви знаєте, куди бити.')}
+  if(f.vale_spared){g.hp=g.maxHp=Math.floor(g.maxHp*.9);good('Вейл з\'являється в дверях. Касіан дивиться на нього — і відводить удар.')}
+  await gfight(g)},
+async function(){
+  const p=G.player,f=G.flags;
+  narrate('Касіан падає на коліна. Чорне світло гасне. «Добий… або залиш… як хочеш».','Касіан Морн');
+  const o=['Добити (Обов\'язок)','Залишити живим (Милосердя)'];
+  if(p.doubt>=5)o.push('Прийняти пропозицію Касіана: стати його наступником (Хаос)');
+  const c=await choose(o,'Фінал');
+  if(c===0){f.duty+=2;f.kasian='killed';info('Лезо входить у чорну лату. Тиша.')}
+  else if(c===1){f.mercy+=2;f.kasian='spared';good('Ви опускаєте зброю. Він дивиться на вас довго — і закриває очі.')}
+  else throw new Fell();
+  await epilogue()},
+]},
+];
+MISSIONS.push(...MISSIONS_EXTRA);
 
 // ============================ ЦИКЛ ГРИ ============================
 async function pauseMenu(){
@@ -734,7 +1020,7 @@ async function pauseMenu(){
   for(;;){
     blank();showStatus(G.player);
     const p=G.player;
-    const c=await choose(['Рушити далі','Лист персонажа та спорядження',`Розвиток героя (очки: ${p.statPoints}/${p.skillPoints})`+(pendingPoints(p)?' ★':''),'Квартирмейстер (магазин)','Полігон (тренувальний бій)',"Ін'єкція (лікування)",'Зберегти гру','Скопіювати збереження текстом',compactLabel(),'Вийти до головного меню'],'Привал');
+    const c=await choose(['Рушити далі','Лист персонажа та спорядження',`Розвиток героя (очки: ${p.statPoints}/${p.skillPoints})`+(pendingPoints(p)?' ★':''),'Квартирмейстер (магазин)','Полігон (тренувальний бій)',"Ін'єкція (лікування)",'Зберегти гру','Скопіювати збереження текстом',compactLabel(),'Журнал завдань','Вийти до головного меню'],'Привал');
     if(c===0)return;
     if(c===1)showSheet(p);
     else if(c===2)await developMenu(p);
@@ -744,6 +1030,7 @@ async function pauseMenu(){
     else if(c===6){const slot=await askText('Назва слоту','slot1');if(storeSave(slot,serialize()))good('Збережено: '+slot);else bad('Браузер не дозволяє зберігати тут. Скористайтеся копіюванням тексту.')}
     else if(c===7)await showExport();
     else if(c===8){setCompact(!COMPACT);info(compactLabel()+'.')}
+    else if(c===9)questLog();
     else if(await confirmQ('Вийти? Незбережений прогрес (окрім автозбереження) буде втрачено'))throw new Quit();
   }
 }
