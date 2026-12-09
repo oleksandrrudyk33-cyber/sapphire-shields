@@ -176,9 +176,9 @@ function emit(el,typed=true){
         const finish=()=>{nodes.forEach((n,i)=>{n.data=full[i]});res()};
         const tick=()=>{
           if(tskip){finish();return}
-          let k=Math.ceil(Math.min(1800,60+tpend*140)*0.022);
+          let k=Math.max(1,Math.round(Math.min(400,38+tpend*25)*0.026));
           while(k>0&&ni<nodes.length){const take=Math.min(k,full[ni].length-pos);pos+=take;k-=take;nodes[ni].data=full[ni].slice(0,pos);if(pos>=full[ni].length){ni++;pos=0}}
-          if(ni>=nodes.length)res();else setTimeout(tick,22);
+          if(ni>=nodes.length)res();else setTimeout(tick,26);
         };tick()});
       el.classList.remove('typing');
     }else nodes.forEach((n,i)=>{n.data=full[i]});
