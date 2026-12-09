@@ -21,6 +21,9 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.
 .cover img,.cover::after{position:absolute;inset:0;width:100%;height:100%}
 .cover img{object-fit:cover;object-position:64% 32%;z-index:-2}
 .cover::after{content:"";z-index:-1;background:linear-gradient(90deg,#070e1c 0%,#070e1ccc 24%,transparent 74%),linear-gradient(0deg,#070e1cee,transparent 55%)}
+.scene-art{margin:18px 0 12px;overflow:hidden;border:1px solid #304969;border-radius:8px;background:#0a1226}
+.scene-art img{display:block;width:100%;height:clamp(160px,36vh,370px);object-fit:cover;object-position:center 40%;background:#101d32}
+.scene-art figcaption{padding:8px 12px;color:#c2d9fa;font-size:.85em}
 .cover-copy{padding:clamp(18px,5vw,48px);max-width:540px}
 .cover h1{margin:0;color:#e5efff;font:800 clamp(1.7rem,6vw,3.5rem)/1.04 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.035em}
 .cover p{margin:.75em 0 0;color:#ecc477;font-size:clamp(.85rem,2vw,1rem)}
@@ -318,10 +321,44 @@ async function relic(){rule('ПОДІЯ: Давній схрон','yellow');narr
 async function rest(){rule('ПОДІЯ: Тиха мить','yellow');narrate('Бій на хвилину стихає. Ви чистите зброю й проказуєте Літанію Очищення — освячене масло лягає на розбиту броню.');heal(G.player,10);addFaith(G.player,1);good('+10 здоров\'я, Віра +1.')},
 ];
 async function randomEvent(faction){
-  if(Math.random()<.3){rule('ПОДІЯ: ЗАСІДКА!','red');narrate('Тиша виявляється оманливою — з руїн виринають тіні!');
+  const location={ork:'ash-city',cult:'silent-bells',mech:'eternal-tomb'}[faction];
+  if(Math.random()<.3){showScene(location);rule('ПОДІЯ: ЗАСІДКА!','red');narrate('Тиша виявляється оманливою — з руїн виринають тіні!');
     const pool={ork:['ork_grunt','ork_grunt'],cult:['cultist','cultist'],mech:['mech_scarab','mech_scarab','mech_scarab']};await gfight(...pool[faction])}
-  else await pick(EVENTS)();
+  else{
+    const event=pick(EVENTS);
+    showScene(event.name==='rest'?'field-rest':location);
+    await event();
+  }
   await pause();
+}
+
+const SCENE_ART={
+  "ash-city": ["Гелікс-9","Вулики-міста Гелікса-9 у попелі. Крізь дим видно зламані арки й помаранчеві вогні."],
+  "scrap-warlord": ["Горлаш Кістоламач","Зеленошкірий воєвода з механічною клешнею стоїть на бастіоні з брухту."],
+  "silent-bells": ["Собор Мовчазних Дзвонів","Величезні бронзові дзвони висять над готичними арками, а внизу жевріє багряне світло."],
+  "crimson-priest": ["Жрець Багряного Шепоту","Жрець у багряній рясі стоїть під дзвоном. У диму видно двох прислужників."],
+  "eternal-tomb": ["Гробниця Вічних","Браму некрополя з чорного металу підсвічують зелені контури."],
+  "ancient-guardian": ["Давній Страж Некрополя","Механічний велетень із серпом і зеленими очима сидить на золотому троні."],
+  "epilogue": ["Після кампанії","Лицар із гербовим щитом дивиться на світанок крізь зруйновану арку."],
+  "bridge-of-sorrow": ["Міст Скорботи","Лицар із сапфіровим щитом стоїть біля каплиці, де сховалися цивільні."],
+  "whisper-altar": ["Вівтар Шепоту","Вівтар із чорного скла відкидає багряні відблиски на стіни крипти."],
+  "eternal-console": ["Консоль Вічних","Зелені й золоті кристали висять над консоллю в залі з чорного металу."],
+  "field-rest": ["Привал","Лицар у синіх латах відпочиває при свічках біля щита та спорядження."],
+  "fallen-knight": ["Полеглий щит","Порожній шолом та щит із гербом ордену лежать серед попелу."]
+};
+function showScene(id){
+  const [caption,description]=SCENE_ART[id];
+  const figure=document.createElement('figure');
+  figure.className='scene-art';
+  const img=document.createElement('img');
+  img.src='art/'+id+'.jpg';
+  img.alt=description;
+  img.decoding='async';
+  img.addEventListener('error',()=>figure.remove(),{once:true});
+  const label=document.createElement('figcaption');
+  label.textContent=caption;
+  figure.append(img,label);
+  out.appendChild(figure);
 }
 
 // ============================ СЮЖЕТ ============================
@@ -337,7 +374,7 @@ async function debrief(supply=true){
   p.hp=maxHp(p);await pause();
 }
 const MISSIONS=[
-{faction:'ork',steps:[
+{faction:'ork',art:['ash-city','ash-city','bridge-of-sorrow','scrap-warlord','field-rest'],steps:[
 async function(){banner('МІСІЯ I','ПОПІЛ ГЕЛІКСА-9');
   narrate('Десантна капсула крізь ревіння атмосфери падає на Гелікс-9 — колонію, яку пожирає вогонь. Над вуликами-містами здіймаються стовпи диму, а з пустель котиться орда зеленошкірих дикунів: тисячі іржавих машин, рев і крик. Ваші побратими вже лежать у попелі. Ви — один із небагатьох, хто дістався поверхні.','Гелікс-9');
   litany('Літанія Вдягання Броні: «Сталь — моя шкіра, обов\'язок — моє серце»');
@@ -361,7 +398,7 @@ async function(){narrate('Над вузлом зв\'язку вишикував�
   say('Горлаш Кістоламач','Синя бляшанка! Я зроблю з тебе дзвіночок!','green');await gfight('ork_boss','ork_grunt');litany('Слава Безсмертному Владиці — Гелікс-9 вистояв')},
 async function(){await debrief(!G.flags.commander_displeased)},
 ]},
-{faction:'cult',steps:[
+{faction:'cult',art:['silent-bells','silent-bells','silent-bells','whisper-altar','crimson-priest','field-rest'],steps:[
 async function(){banner('МІСІЯ II','ШЕПІТ МОВЧАЗНИХ ДЗВОНІВ');
   narrate('Орден отримав зловісне повідомлення: у соборі Мовчазних Дзвонів, на сусідньому світі Ардент, запалало багряне світло. Дзвони, мовчазні вже століття, вдарили самі по собі. Вам наказано увійти й очистити споруду.','Світ Ардент');
   say('Командор Валеріан',G.flags.commander_pleased?'Брате, ти показав дисципліну на мосту. Такі, як ти, тримають Імперію.':'Брате, ти ослухався наказу на Геліксі. Але вивів людей. Неприємно визнавати, та, можливо, це було правильно. Не повторюй.','red');
@@ -388,7 +425,7 @@ async function(){narrate('Дзвіниця. На вершині, серед мо
   await gfight('cult_priest','cultist','cultist');litany('Дзвони замовкли. Хай спочиває їхній прах')},
 async function(){await debrief()},
 ]},
-{faction:'mech',steps:[
+{faction:'mech',art:['eternal-tomb','eternal-tomb','eternal-console','eternal-tomb','ancient-guardian','epilogue'],steps:[
 async function(){banner('МІСІЯ III','ПРОБУДЖЕННЯ ВІЧНИХ');
   narrate('На мертвому світі Некрос вперше за шість тисяч років прокинулася гробниця Вічних — золоті механічні мерці з холодними зеленими очима. Якщо Страж Некрополя прокинеться повністю, він підніме цілі армії. Ви — єдиний, хто може дістатися Серця Гробниці вчасно.','Некрос');
   if(G.flags.lira_ally)say('Ліра','Брате, це я — з архіву! Я простежила карти й коди Вічних. Якщо вам знадобиться допомога з консоллю — я поруч.','green');
@@ -439,7 +476,7 @@ async function run(){
   while(G.mission<MISSIONS.length&&!G.finished){
     const m=MISSIONS[G.mission];
     while(G.step<m.steps.length&&!G.finished){
-      await pauseMenu();await m.steps[G.step]();G.step++;
+      await pauseMenu();showScene(m.art[G.step]);await m.steps[G.step]();G.step++;
       if(G.step>0&&G.step<m.steps.length-1&&Math.random()<.4&&!G.finished)await randomEvent(m.faction);
     }
     if(G.finished)break;G.mission++;G.step=0;
@@ -448,8 +485,8 @@ async function run(){
 async function play(){
   try{await run()}
   catch(e){
-    if(e instanceof Died){rule('ВИ ЗАГИНУЛИ','red');narrate('Ваше серце зупинилося. Над полем бою стелиться дим, а вціліла зброя стоїть у попелі, наче надгробок. Орден запише ваше ім\'я в Книгу Полеглих. Але війна не чекає.','СМЕРТЬ');info('Завантажте збереження (є автозбереження) та спробуйте інший підхід.','yellow')}
-    else if(e instanceof Fell){rule('ПАДІННЯ','red');narrate('Шепіт став гучнішим за літанії. Ви опускаєте болтер — і повертаєте його проти побратимів. Сині лати вкриваються багряними письменами. Сапфірового Щита більше немає.','СУМНІВ ПЕРЕМОГ')}
+    if(e instanceof Died){showScene('fallen-knight');rule('ВИ ЗАГИНУЛИ','red');narrate('Ваше серце зупинилося. Над полем бою стелиться дим, а вціліла зброя стоїть у попелі, наче надгробок. Орден запише ваше ім\'я в Книгу Полеглих. Але війна не чекає.','СМЕРТЬ');info('Завантажте збереження (є автозбереження) та спробуйте інший підхід.','yellow')}
+    else if(e instanceof Fell){showScene('fallen-knight');rule('ПАДІННЯ','red');narrate('Шепіт став гучнішим за літанії. Ви опускаєте болтер — і повертаєте його проти побратимів. Сині лати вкриваються багряними письменами. Сапфірового Щита більше немає.','СУМНІВ ПЕРЕМОГ')}
     else if(!(e instanceof Quit))throw e;
     else return;
   }
