@@ -59,6 +59,13 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.
 .side-art{max-width:360px;margin:8px 0 12px;overflow:hidden;border:1px solid #304969;border-radius:7px;background:#0a1226}
 .side-art img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
 .side-art figcaption{padding:5px 9px;color:#c2d9fa;font-size:.85em}
+.enemy-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),160px));gap:8px;margin:7px 0 10px;padding:0;list-style:none;white-space:normal}
+.enemy-card{min-width:0;overflow:hidden;border:1px solid #4e3b50;border-radius:7px;background:#101728}
+.enemy-card img{display:block;width:100%;height:clamp(65px,14vh,116px);object-fit:cover;object-position:50% 42%;background:#1a2335}
+.enemy-card-copy{display:grid;gap:2px;padding:5px 7px 7px;line-height:1.25}
+.enemy-card-name{color:#f1dde1;font-size:.87em;overflow-wrap:anywhere}
+.enemy-card-hp{font-size:.83em;font-variant-numeric:tabular-nums}
+.enemy-card-blocks{color:#a3acc0;font-size:.73em}
 #stage img{display:block;flex:none;height:clamp(110px,30vh,300px);width:auto;max-width:100%;aspect-ratio:3/2;object-fit:contain;border:1px solid #304969;border-radius:8px;background:#0a1226}#stage figcaption{color:#c2d9fa;font-size:.8em;min-width:0}
 @media(max-width:860px){#stage{padding:6px 12px}#stage img{height:clamp(70px,17vh,150px)}#hero-wrap{max-height:none}#hero-art{width:64px}#hero-cap .gi{display:none}#hero-cap .gi:first-of-type{display:none}#panel{max-height:36vh}}
 #out{flex:1;overflow-y:auto;padding:16px 16px 8px}
@@ -223,10 +230,15 @@ const ENEMY_TYPES={
 };
 const TIER_HP=[1,1.15,1.3,1.45,1.6,1.8];
 function makeEnemy(key,tier=0){const t=ENEMY_TYPES[key],hp=Math.round(t.hp*TIER_HP[tier]);
-  return {...t,hp,maxHp:hp,skill:t.skill+Math.min(tier,3),dmg:[t.dmg[0],t.dmg[1],t.dmg[2]+tier],regen:t.regen||0,fear:!!t.fear,blocks:t.blocks||1,alive:true,slowed:0,blockZones:[]}}
+  return {...t,portrait:key,hp,maxHp:hp,skill:t.skill+Math.min(tier,3),dmg:[t.dmg[0],t.dmg[1],t.dmg[2]+tier],regen:t.regen||0,fear:!!t.fear,blocks:t.blocks||1,alive:true,slowed:0,blockZones:[]}}
 function makeTrainer(level,diff){
-  const names=['Сервітор-манекен','Бойовий сервітор «Скрип»','Вартовий-інструктор «Залізний Ерік»'],hp=Math.round((14+5*level)*[.8,1,1.25][diff]);
-  return {name:names[diff],hp,maxHp:hp,skill:2+Math.floor(level/2)+(diff===2?1:0),armor:1+Math.floor(level/2),dmg:[1,6,1+Math.floor(level/2)],regen:0,fear:false,
+  const trainers=[
+    ['Сервітор-манекен','trainer_dummy'],
+    ['Бойовий сервітор «Скрип»','trainer_skrip'],
+    ['Вартовий-інструктор «Залізний Ерік»','trainer_erik'],
+  ];
+  const [name,portrait]=trainers[diff],hp=Math.round((14+5*level)*[.8,1,1.25][diff]);
+  return {name,portrait,hp,maxHp:hp,skill:2+Math.floor(level/2)+(diff===2?1:0),armor:1+Math.floor(level/2),dmg:[1,6,1+Math.floor(level/2)],regen:0,fear:false,
     blocks:diff===2&&level>=4?2:1,xp:Math.round((10+4*level)*[.7,1,1.5][diff]),credits:Math.round((6+3*level)*[.7,1,1.5][diff]),alive:true,slowed:0,blockZones:[],
     verbs:['б\'є манипулятором','завдає калібрувального удару','рубить тренувальним клинком']}}
 const d=n=>1+Math.floor(Math.random()*n);
@@ -457,6 +469,20 @@ function enemyTurn(p,es,buffs){
     if(p.hp<=0)return;
   }
 }
+function showEnemyCards(enemies){
+  const cards=enemies.filter(enemy=>enemy.hp>0).map(enemy=>{
+    const {portrait,name,hp,maxHp,blocks}=enemy;
+    return `<li class="enemy-card">
+      <img src="art/enemy-${portrait}.webp" width="240" height="240" alt="" decoding="async" loading="lazy">
+      <div class="enemy-card-copy">
+        <strong class="enemy-card-name">${esc(name)}</strong>
+        <span class="enemy-card-hp" aria-label="Здоров’я ${hp} з ${maxHp}">${bar(hp,maxHp,8,'r')}</span>
+        <span class="enemy-card-blocks">Зон блоку: ${blocks}</span>
+      </div>
+    </li>`;
+  });
+  line(`<ul class="enemy-cards" aria-label="Супротивники">${cards.join('')}</ul>`);
+}
 async function fight(p,es){
   rule('⚔  БІЙ  ⚔','red');
   line('<span class="red bold">Супротивники: '+es.map(e=>esc(e.name)).join(', ')+'</span>');
@@ -471,11 +497,11 @@ async function fight(p,es){
     if(p.doubt>=10)throw new Fell();
     rule('Раунд '+rnd,'red');
     for(const e of es)if(e.hp>0)e.blockZones=pickZones(e.blocks);
-    for(const e of es.filter(x=>x.hp>0))line('  <span class="red">◆</span> '+esc(e.name)+'  '+bar(e.hp,e.maxHp,8,'r')+'  <span class="dim">прикриває зон: '+e.blocks+'</span>');
     showStatus(p);
     const fl=[];if(buffs.bless)fl.push('Благословення '+buffs.bless);if(buffs.rage)fl.push('Багряна лють '+buffs.rage);if(buffs.bleed)fl.push('Кровотеча '+buffs.bleed);if(woundPen(p))fl.push('Рани: −'+woundPen(p)+' до влучання');
     if(fl.length)info('Стан: '+fl.join(' · '),'yellow');
     if(p.doubt>=5&&Math.random()<0.25){await temptation(p,buffs);if(p.doubt>=10)throw new Fell()}
+    showEnemyCards(es);
     buffs.defend=0;let action=null;
     while(!action){
       const ammo=p.inv.bolt_ammo||0,gr=p.inv.grenade||0,med=p.inv.medkit||0;
