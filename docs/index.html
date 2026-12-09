@@ -98,6 +98,9 @@ input.txt,textarea{width:100%;background:#0a1226;color:var(--fg);border:1px soli
 textarea{height:90px;margin:6px 0}
 .row{display:flex;gap:8px}.row .opt{width:auto;margin:0}
 @media(max-width:560px){body{font-size:14px}.cover img{object-position:68% 30%}.cover::after{background:linear-gradient(0deg,#070e1c 0%,#070e1caa 29%,transparent 76%)}}
+@keyframes caret{50%{opacity:0}}
+.typing::after{content:'▌';color:var(--blue);margin-left:2px;animation:caret .7s steps(1) infinite}
+.rule.typing::after{content:none}
 /* ===== Мобільне позиціонування (лише вузькі екрани; десктоп не змінюється) ===== */
 @media(max-width:860px){
   html,body{height:100dvh}
@@ -149,15 +152,49 @@ new MutationObserver(()=>{toBottom();requestAnimationFrame(toBottom)}).observe(o
 out.addEventListener('load',toBottom,true);out.addEventListener('error',toBottom,true);
 window.addEventListener('resize',toBottom);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function line(html,cls=''){const d=document.createElement('div');d.className='ln '+cls;d.innerHTML=html;out.appendChild(d);out.scrollTop=out.scrollHeight;return d}
+// Друкарський ефект: текст «пишеться» як у терміналі; усе стоїть у черзі, вибір з'являється після завершення
+let TYPE=true;try{const v=localStorage.getItem('sapphire_type');TYPE=v===null?!matchMedia('(prefers-reduced-motion: reduce)').matches:v==='1'}catch(e){}
+const setType=v=>{TYPE=v;try{localStorage.setItem('sapphire_type',v?'1':'0')}catch(e){}};
+const typeLabel=()=>'Друк тексту: '+(TYPE?'увімкнено':'вимкнено');
+let tq=Promise.resolve(),tpend=0,tskip=false;
+const typingDone=async()=>{while(tpend>0)await tq};
+const skipTyping=()=>{if(tpend>0)tskip=true};
+document.addEventListener('pointerdown',skipTyping);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='Escape')skipTyping()});
+function emit(el,typed=true){
+  out.appendChild(el);out.scrollTop=out.scrollHeight;
+  if(!TYPE||typeof NodeFilter==='undefined')return el;
+  const nodes=[];
+  if(typed){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.data.trim())nodes.push(n)}
+  const full=nodes.map(n=>n.data);nodes.forEach(n=>{n.data=''});
+  el.style.display='none';tpend++;
+  tq=tq.then(async()=>{
+    el.style.display='';
+    if(nodes.length&&!tskip){
+      el.classList.add('typing');
+      await new Promise(res=>{let ni=0,pos=0;
+        const finish=()=>{nodes.forEach((n,i)=>{n.data=full[i]});res()};
+        const tick=()=>{
+          if(tskip){finish();return}
+          let k=Math.ceil(Math.min(1800,60+tpend*140)*0.022);
+          while(k>0&&ni<nodes.length){const take=Math.min(k,full[ni].length-pos);pos+=take;k-=take;nodes[ni].data=full[ni].slice(0,pos);if(pos>=full[ni].length){ni++;pos=0}}
+          if(ni>=nodes.length)res();else setTimeout(tick,22);
+        };tick()});
+      el.classList.remove('typing');
+    }else nodes.forEach((n,i)=>{n.data=full[i]});
+    tpend--;if(tpend===0)tskip=false;
+  });
+  return el;
+}
+function line(html,cls='',typed=true){const d=document.createElement('div');d.className='ln '+cls;d.innerHTML=html;return emit(d,typed)}
 const info=(t,c='')=>line(esc(t),c), good=t=>line(esc(t),'green bold'), bad=t=>line(esc(t),'red bold'), warn=t=>line(esc(t),'yellow bold');
 function blank(){line('&nbsp;')}
-function rule(t,st=''){const d=document.createElement('div');d.className='rule '+st;d.innerHTML='<span>'+esc(t)+'</span>';out.appendChild(d);out.scrollTop=out.scrollHeight}
+function rule(t,st=''){const d=document.createElement('div');d.className='rule '+st;d.innerHTML='<span>'+esc(t)+'</span>';emit(d,false)}
 let COMPACT=false;try{COMPACT=localStorage.getItem('sapphire_compact')==='1'}catch(e){}
 const setCompact=v=>{COMPACT=v;try{localStorage.setItem('sapphire_compact',v?'1':'0')}catch(e){}};
 const compactLabel=()=>'Стислий текст: '+(COMPACT?'увімкнено':'вимкнено');
 function shorten(t){if(t.length<170)return t;const parts=t.split(/(?<=[.!?…»])\s+/);let r='';for(const x of parts){if(r&&(r+x).length>190)break;r+=(r?' ':'')+x;if(r.length>=110)break}return r}
-function narrate(text,title){if(COMPACT&&title!=='СМЕРТЬ'&&title!=='СУМНІВ ПЕРЕМОГ')text=shorten(text);const d=document.createElement('div');d.className='box';d.innerHTML=(title?'<h4>'+esc(title)+'</h4>':'')+esc(text);out.appendChild(d);out.scrollTop=out.scrollHeight}
+function narrate(text,title){if(COMPACT&&title!=='СМЕРТЬ'&&title!=='СУМНІВ ПЕРЕМОГ')text=shorten(text);const d=document.createElement('div');d.className='box';d.innerHTML=(title?'<h4>'+esc(title)+'</h4>':'')+esc(text);emit(d)}
 const litany=t=>line('✠ '+esc(t)+' ✠','center yellow bold ital');
 function say(who,text,col='cyan'){line('<span class="bold '+col+'">'+esc(who)+':</span> <i>«'+esc(text)+'»</i>')}
 function bar(cur,mx,w=16,cls=''){mx=Math.max(mx,1);const f=Math.max(0,Math.min(w,Math.round(w*cur/mx)));return '<span class="bar '+cls+'"><b>'+'█'.repeat(f)+'</b><i>'+'░'.repeat(w-f)+'</i></span> '+cur+'/'+mx}
@@ -165,29 +202,29 @@ class Quit extends Error{}
 let keyHandler=null;
 document.addEventListener('keydown',e=>{if(keyHandler&&!(e.target&&e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))keyHandler(e)});
 function choose(options,prompt='Ваш вибір'){
-  return new Promise(res=>{
+  return typingDone().then(()=>new Promise(res=>{
     panel.innerHTML='<div class="q">'+esc(prompt)+'</div>';
-    const done=i=>{keyHandler=null;panel.innerHTML='';line('<span class="dim">▸ '+esc(options[i])+'</span>');res(i)};
+    const done=i=>{keyHandler=null;panel.innerHTML='';line('<span class="dim">▸ '+esc(options[i])+'</span>','',false);res(i)};
     options.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<kbd>'+(i+1)+'</kbd>'+esc(o);b.onclick=()=>done(i);panel.appendChild(b)});
     keyHandler=e=>{const n=parseInt(e.key,10);if(n>=1&&n<=options.length&&n<=9)done(n-1)};
     const f=panel.querySelector('.opt');if(f&&options.length===1)f.focus();
-  });
+  }));
 }
 function pause(text='Продовжити'){
-  return new Promise(res=>{
+  return typingDone().then(()=>new Promise(res=>{
     panel.innerHTML='';const b=document.createElement('button');b.className='opt go';b.textContent=text+' (Enter)';
     const done=()=>{keyHandler=null;panel.innerHTML='';res()};b.onclick=done;panel.appendChild(b);b.focus();
     keyHandler=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();done()}};
-  });
+  }));
 }
 function askText(prompt,def=''){
-  return new Promise(res=>{
+  return typingDone().then(()=>new Promise(res=>{
     panel.innerHTML='<div class="q">'+esc(prompt)+'</div>';
     const i=document.createElement('input');i.className='txt';i.placeholder=def;i.maxLength=30;
     const b=document.createElement('button');b.className='opt go';b.textContent='Гаразд';
-    const done=()=>{const v=i.value.trim()||def;panel.innerHTML='';line('<span class="dim">▸ '+esc(v)+'</span>');res(v)};
+    const done=()=>{const v=i.value.trim()||def;panel.innerHTML='';line('<span class="dim">▸ '+esc(v)+'</span>','',false);res(v)};
     b.onclick=done;i.onkeydown=e=>{if(e.key==='Enter')done()};panel.append(i,b);i.focus();
-  });
+  }));
 }
 const confirmQ=async q=>(await choose(['Так','Ні'],q))===0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1128,7 +1165,7 @@ async function pauseMenu(){
   for(;;){
     blank();showStatus(G.player);
     const p=G.player;
-    const c=await choose(['Рушити далі','Лист персонажа та спорядження',`Розвиток героя (очки: ${p.statPoints}/${p.skillPoints})`+(pendingPoints(p)?' ★':''),'Квартирмейстер (магазин)','Полігон (тренувальний бій)',"Ін'єкція (лікування)",'Зберегти гру','Скопіювати збереження текстом',compactLabel(),'Журнал завдань','Вийти до головного меню'],'Привал');
+    const c=await choose(['Рушити далі','Лист персонажа та спорядження',`Розвиток героя (очки: ${p.statPoints}/${p.skillPoints})`+(pendingPoints(p)?' ★':''),'Квартирмейстер (магазин)','Полігон (тренувальний бій)',"Ін'єкція (лікування)",'Зберегти гру','Скопіювати збереження текстом',compactLabel(),typeLabel(),'Журнал завдань','Вийти до головного меню'],'Привал');
     if(c===0)return;
     if(c===1)showSheet(p);
     else if(c===2)await developMenu(p);
@@ -1138,7 +1175,8 @@ async function pauseMenu(){
     else if(c===6){const slot=await askText('Назва слоту','slot1');if(storeSave(slot,serialize()))good('Збережено: '+slot);else bad('Браузер не дозволяє зберігати тут. Скористайтеся копіюванням тексту.')}
     else if(c===7)await showExport();
     else if(c===8){setCompact(!COMPACT);info(compactLabel()+'.')}
-    else if(c===9)questLog();
+    else if(c===9){setType(!TYPE);info(typeLabel()+'.')}
+    else if(c===10)questLog();
     else if(await confirmQ('Вийти? Незбережений прогрес (окрім автозбереження) буде втрачено'))throw new Quit();
   }
 }
@@ -1205,10 +1243,11 @@ async function loadMenu(){
 async function main(){
   for(;;){
     showBanner();
-    const c=await choose(['Нова гра','Завантажити гру',compactLabel()],'Головне меню');
+    const c=await choose(['Нова гра','Завантажити гру',compactLabel(),typeLabel()],'Головне меню');
     try{
       if(c===0){const p=await createCharacter();G={player:p,mission:0,step:0,flags:{...DEFAULT_FLAGS},finished:false,sparsLeft:2};await howToPlay();await play()}
       else if(c===2)setCompact(!COMPACT);
+      else if(c===3)setType(!TYPE);
       else if(await loadMenu())await play();
     }catch(e){if(!(e instanceof Quit)){console.error(e);bad('Помилка: '+e.message);await pause()}}
   }
