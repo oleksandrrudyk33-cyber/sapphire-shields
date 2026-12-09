@@ -5,7 +5,8 @@ from datetime import datetime
 from pathlib import Path
 
 SAVE_DIR = Path(__file__).resolve().parent / "saves"
-VERSION = 1
+VERSION = 2
+SUPPORTED = (1, 2)  # версія 1 (до системи прокачки) завантажується з доповненням полів
 
 
 class SaveError(Exception):
@@ -35,7 +36,7 @@ def load_game(slot: str) -> dict:
         raise SaveError("Збереження не знайдено.")
     except (json.JSONDecodeError, OSError) as e:
         raise SaveError(f"Файл пошкоджено: {e}")
-    if not isinstance(data, dict) or data.get("version") != VERSION:
+    if not isinstance(data, dict) or data.get("version") not in SUPPORTED:
         raise SaveError("Невідома версія збереження.")
     for key in ("player", "mission", "step", "flags"):
         if key not in data:

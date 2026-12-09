@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from typing import Callable
 
 import ui
-from character import STAT_CAP, STAT_LABELS
-from combat import make_enemy
+from character import STAT_CAP
+from progression import develop_menu, gain_xp, pending_points, shop_menu
 
 
 @dataclass
@@ -22,8 +22,8 @@ def _banner(title: str, sub: str) -> None:
     ui.console.print(f"[bold bright_blue]{'═' * 60}[/]")
 
 
-def _debrief(g, supply: bool = True) -> None:
-    """Підсумок місії: відновлення, поповнення, розвиток героя."""
+def _debrief(g, supply: bool = True, xp: int = 60, credits: int = 40) -> None:
+    """Підсумок місії: відновлення, поповнення, нагорода, розвиток героя."""
     p = g.player
     ui.rule("ПІСЛЯ БОЮ: Покаяння та Звіт", "green")
     p.hp = p.max_hp
@@ -37,14 +37,14 @@ def _debrief(g, supply: bool = True) -> None:
         ui.good("Поповнення: +12 набоїв, +1 граната, +1 ін'єкція.")
     else:
         ui.warn("Командор мовчить. Квартирмейстер відмовляє у поповненні — «за наказом».")
-    p.level += 1
-    ui.info(f"Ви здобули новий ранг. Рівень {p.level}: макс. здоров'я зросло.", "bold")
-    keys = [k for k in STAT_LABELS if p.stats[k] < STAT_CAP]
-    if keys:
-        i = ui.choose([f"{STAT_LABELS[k]} ({p.stats[k]} → {p.stats[k] + 1})" for k in keys],
-                      "Яку чесноту загартувати?")
-        p.stats[keys[i]] += 1
-        ui.good(f"{STAT_LABELS[keys[i]]} зростає.")
+    p.credits += credits
+    ui.info(f"Винагорода ордену: +{credits} кр. (разом {p.credits})", "gold")
+    gain_xp(p, xp)
+    if pending_points(p):
+        ui.info("Час розподілити здобуті очки, а також відвідати Квартирмейстера.", "bold")
+        develop_menu(p)
+    if ui.choose(["Відвідати Квартирмейстера", "Рушати далі"], "Перед відбуттям") == 0:
+        shop_menu(p)
     p.hp = p.max_hp
     ui.pause()
 
@@ -140,7 +140,7 @@ def m1_boss(g):
 
 
 def m1_debrief(g):
-    _debrief(g, supply=not g.flags["commander_displeased"])
+    _debrief(g, supply=not g.flags["commander_displeased"], xp=60, credits=40)
 
 
 # =====================================================================
@@ -263,7 +263,7 @@ def m2_priest(g):
 
 
 def m2_debrief(g):
-    _debrief(g)
+    _debrief(g, xp=80, credits=60)
 
 
 # =====================================================================
@@ -341,7 +341,7 @@ def m3_guardian(g):
         "за вас. Його серп рухається повільно, наче сам час. Очі розкриваються: «ВИ… НЕ… ПРОЙДЕТЕ».",
         "Серце Гробниці. Давній Страж Некрополя підіймається з трону, і зелене світло заливає зал.")
     f = g.flags
-    guardian = make_enemy("mech_guardian")
+    guardian = g.enemy("mech_guardian")
     if f["weak_point_known"]:
         guardian.armor = 3
         guardian.regen = 0

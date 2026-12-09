@@ -186,27 +186,46 @@ def show_status(p) -> None:
         status.add_column()
         for label, meter in meters:
             status.add_row(label, meter)
-    console.print(Panel(status, title=Text(p.name, "bold ice"), title_align="left",
+    console.print(Panel(status, title=Text(f"{p.name} · рівень {p.level}", "bold ice"), title_align="left",
                         box=box.ROUNDED, border_style="steel", padding=(0, 1),
                         width=min(console.width, 96)))
 
 
 def show_sheet(p) -> None:
-    from items import ITEM_NAMES, RELICS
-    t = Table(title=Text(f"Брат-лицар {p.name}", "bold ice"), box=box.ROUNDED,
+    """Лист героя в дусі «Бойцовського клубу»: характеристики, похідні, навички, спорядження."""
+    from character import SKILLS, STAT_LABELS
+    from items import GEAR, ITEM_NAMES, RELICS, SLOT_LABELS, describe_bonus
+    effects = {
+        "strength": f"шкода меча +{p.stat('strength') // 2}",
+        "agility": f"уворот: ворогам −{p.dodge} до влучання",
+        "intuition": f"крит болтера від {p.crit_threshold('bolter')} на d20",
+        "endurance": f"макс. здоров'я {p.max_hp}",
+        "skill": f"+{p.stat('skill')} до влучання",
+        "faith": f"запас Віри {p.max_faith}",
+    }
+    t = Table(title=Text(f"Брат-лицар {p.name} · рівень {p.level}", "bold ice"), box=box.ROUNDED,
               border_style="steel", header_style="bold sapphire", title_justify="left")
     t.add_column("Характеристика")
-    t.add_column("Значення", justify="right", style="gold")
-    t.add_row("Сила", str(p.stat("strength")))
-    t.add_row("Витривалість", str(p.stat("endurance")))
-    t.add_row("Вміння зі зброєю", str(p.stat("skill")))
-    t.add_row("Віра", str(p.stat("faith")))
-    t.add_row("Броня (силова)", str(p.armor))
-    t.add_row("Рівень / вбито ворогів", f"{p.level} / {p.kills}")
+    t.add_column("Знач.", justify="right", style="gold")
+    t.add_column("Що дає", style="muted")
+    for key, label in STAT_LABELS.items():
+        extra = p.bonus(key)
+        t.add_row(label, f"{p.stats[key]}" + (f" (+{extra})" if extra else ""), effects[key])
+    t.add_row("Броня", str(p.armor), f"поглинає {p.armor // 2} шкоди; блок зон: {p.blocks}")
     console.print(t)
     show_status(p)
+    nxt = p.xp_next
+    xp_line = f"Досвід {p.xp}" + (f" / {nxt}" if nxt else " (максимум)")
+    console.print(f"[bold]{xp_line}[/] · кредити [gold]{p.credits} кр.[/] · вбито ворогів {p.kills}")
+    if p.stat_points or p.skill_points:
+        console.print(f"[bold gold]★ Вільні очки: характеристики {p.stat_points}, навички {p.skill_points}[/]")
+    ranks = ", ".join(f"{SKILLS[k][0]} {v}" for k, v in p.mastery.items() if v) or "поки що немає"
+    console.print(f"[bold]Майстерність:[/] {ranks}")
+    for slot, label in SLOT_LABELS.items():
+        g = GEAR[p.gear[slot]]
+        console.print(f"[bold]{label}:[/] {g['name']} ({describe_bonus(g['bonus'])})")
     inv = ", ".join(f"{ITEM_NAMES[k]}: {v}" for k, v in p.inventory.items())
-    console.print(f"[bold]Спорядження:[/] Болтер, ланцюговий меч · {inv}")
+    console.print(f"[bold]Припаси:[/] {inv}")
     if p.relics:
         console.print("[bold]Реліквії:[/] " + "; ".join(
             f"{RELICS[r]['name']} ({RELICS[r]['desc']})" for r in p.relics))

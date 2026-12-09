@@ -9,14 +9,16 @@ from character import STAT_LABELS, Character, PlayerDied, PlayerFell
 from game import Game
 
 
-
 def create_character() -> Character:
     ui.rule("ПОСВЯТА В ЛИЦАРІ", "blue")
     name = ui.ask_text("Ім'я брата-лицаря", "Аврелій")[:30]
     presets = {
-        "Штурмовик (Сила 6, Витр. 5, Вміння 3, Віра 3)": dict(strength=6, endurance=5, skill=3, faith=3),
-        "Стрілець (Сила 3, Витр. 4, Вміння 6, Віра 4)": dict(strength=3, endurance=4, skill=6, faith=4),
-        "Воїн-ревнитель (Сила 4, Витр. 4, Вміння 3, Віра 6)": dict(strength=4, endurance=4, skill=3, faith=6),
+        "Штурмовик (Сила 6, Витрив. 5, решта по 3)":
+            dict(strength=6, agility=3, intuition=3, endurance=5, skill=3, faith=3),
+        "Стрілець (Вміння 6, Спритн. 4, Інтуїція 4, решта по 3)":
+            dict(strength=3, agility=4, intuition=4, endurance=3, skill=6, faith=3),
+        "Воїн-ревнитель (Віра 6, Сила 4, Витрив. 4, решта по 3)":
+            dict(strength=4, agility=3, intuition=3, endurance=4, skill=3, faith=6),
         "Свій розподіл (по 3 + 5 очок)": None,
     }
     keys = list(presets)
