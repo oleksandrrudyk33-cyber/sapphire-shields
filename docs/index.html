@@ -153,9 +153,26 @@ out.addEventListener('load',toBottom,true);out.addEventListener('error',toBottom
 window.addEventListener('resize',toBottom);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Друкарський ефект: текст «пишеться» як у терміналі; усе стоїть у черзі, вибір з'являється після завершення
-let TYPE=true;try{const v=localStorage.getItem('sapphire_type');TYPE=v===null?!matchMedia('(prefers-reduced-motion: reduce)').matches:v==='1'}catch(e){}
-const setType=v=>{TYPE=v;try{localStorage.setItem('sapphire_type',v?'1':'0')}catch(e){}};
-const typeLabel=()=>'Друк тексту: '+(TYPE?'увімкнено':'вимкнено');
+const TEXT_SPEEDS=[
+  {id:'slow',label:'Повільно',delay:34},
+  {id:'medium',label:'Помірно',delay:23},
+  {id:'fast',label:'Швидко',delay:13},
+  {id:'instant',label:'Миттєво',delay:0},
+];
+let textSpeed=TEXT_SPEEDS[0];
+try{
+  const legacy=localStorage.getItem('sapphire_type');
+  const fallback=legacy==='0'||(legacy===null&&matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ?TEXT_SPEEDS[3]:TEXT_SPEEDS[0];
+  textSpeed=TEXT_SPEEDS.find(speed=>speed.id===localStorage.getItem('sapphire_text_speed'))??fallback;
+}catch(e){}
+const typeLabel=()=>'Швидкість тексту · '+textSpeed.label.toLowerCase();
+async function textSpeedMenu(){
+  const selected=await choose([...TEXT_SPEEDS.map(speed=>speed.label+(speed===textSpeed?' ✓':'')),'Назад'],'Швидкість тексту');
+  if(selected===TEXT_SPEEDS.length)return;
+  textSpeed=TEXT_SPEEDS[selected];
+  try{localStorage.setItem('sapphire_text_speed',textSpeed.id)}catch(e){}
+}
 let tq=Promise.resolve(),tpend=0,tskip=false;
 const typingDone=async()=>{while(tpend>0)await tq};
 const skipTyping=()=>{if(tpend>0)tskip=true};
@@ -163,25 +180,25 @@ document.addEventListener('pointerdown',skipTyping);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='Escape')skipTyping()});
 function emit(el,typed=true){
   out.appendChild(el);out.scrollTop=out.scrollHeight;
-  if(!TYPE||typeof NodeFilter==='undefined')return el;
+  const delay=textSpeed.delay;
+  if(!delay||typeof NodeFilter==='undefined')return el;
   const nodes=[];
   if(typed){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(n.data.trim())nodes.push(n)}
-  const full=nodes.map(n=>n.data);nodes.forEach(n=>{n.data=''});
+  const full=nodes.map(n=>Array.from(n.data));nodes.forEach(n=>{n.data=''});
   el.style.display='none';tpend++;
   tq=tq.then(async()=>{
     el.style.display='';
     if(nodes.length&&!tskip){
       el.classList.add('typing');
       await new Promise(res=>{let ni=0,pos=0;
-        const finish=()=>{nodes.forEach((n,i)=>{n.data=full[i]});res()};
         const tick=()=>{
-          if(tskip){finish();return}
-          let k=Math.max(1,Math.round(Math.min(400,38+tpend*25)*0.026));
-          while(k>0&&ni<nodes.length){const take=Math.min(k,full[ni].length-pos);pos+=take;k-=take;nodes[ni].data=full[ni].slice(0,pos);if(pos>=full[ni].length){ni++;pos=0}}
-          if(ni>=nodes.length)res();else setTimeout(tick,26);
+          if(tskip){nodes.forEach((n,i)=>{n.data=full[i].join('')});res();return}
+          nodes[ni].data+=full[ni][pos++];
+          if(pos===full[ni].length){ni++;pos=0}
+          if(ni>=nodes.length)res();else setTimeout(tick,delay);
         };tick()});
       el.classList.remove('typing');
-    }else nodes.forEach((n,i)=>{n.data=full[i]});
+    }else nodes.forEach((n,i)=>{n.data=full[i].join('')});
     tpend--;if(tpend===0)tskip=false;
   });
   return el;
@@ -348,7 +365,7 @@ function statusHtml(p){
   const hc=p.hp>maxHp(p)*.6?'':p.hp>maxHp(p)*.33?'y':'r', dc=p.doubt<4?'':p.doubt<7?'y':'r';
   return '<b>'+esc(p.name)+'</b> <span class="dim">· рівень '+p.level+'</span>  Здоров\'я '+bar(p.hp,maxHp(p),14,hc)+'  Віра '+bar(p.faithPool,maxFaith(p),10,'f')+'  Сумнів '+bar(p.doubt,10,10,dc);
 }
-const showStatus=p=>{line(statusHtml(p));renderHero(p)};
+const showStatus=p=>{line(statusHtml(p),'',false);renderHero(p)};
 function showSheet(p){
   const eff={strength:`шкода меча +${Math.floor(stat(p,'strength')/2)}`,agility:`уворот: ворогам −${dodge(p)} до влучання`,intuition:`крит болтера від ${critThreshold(p,'bolter')} на d20`,endurance:`макс. здоров'я ${maxHp(p)}`,skill:`+${stat(p,'skill')} до влучання`,faith:`запас Віри ${maxFaith(p)}`};
   line('<span class="bold blue">Брат-лицар '+esc(p.name)+' · рівень '+p.level+'</span>');
@@ -555,7 +572,7 @@ function showEnemyCards(enemies){
       </div>
     </li>`;
   });
-  line(`<ul class="enemy-cards" aria-label="Супротивники">${cards.join('')}</ul>`);
+  line(`<ul class="enemy-cards" aria-label="Супротивники">${cards.join('')}</ul>`,'',false);
 }
 async function fight(p,es){
   rule('⚔  БІЙ  ⚔','red');
@@ -863,7 +880,7 @@ function showSideArt(id){
 }
 
 // ============================ СЮЖЕТ ============================
-function banner(t,s){line('═'.repeat(48),'center blue bold');line(esc(t),'center blue bold');line(esc(s),'center blue ital');line('═'.repeat(48),'center blue bold')}
+function banner(t,s){line('═'.repeat(48),'center blue bold',false);line(esc(t),'center blue bold',false);line(esc(s),'center blue ital',false);line('═'.repeat(48),'center blue bold',false)}
 async function debrief(supply=true,xp=60,credits=40){
   const p=G.player;rule('ПІСЛЯ БОЮ: Покаяння та Звіт','green');
   const dd=G.mission>=3?5:3;p.hp=maxHp(p);addFaith(p,3);addDoubt(p,-dd);good(`Апотекарії залатали броню, капелан приймає сповідь. Здоров'я відновлено, Віра +3, Сумнів −${dd}.`);
@@ -1175,7 +1192,7 @@ async function pauseMenu(){
     else if(c===6){const slot=await askText('Назва слоту','slot1');if(storeSave(slot,serialize()))good('Збережено: '+slot);else bad('Браузер не дозволяє зберігати тут. Скористайтеся копіюванням тексту.')}
     else if(c===7)await showExport();
     else if(c===8){setCompact(!COMPACT);info(compactLabel()+'.')}
-    else if(c===9){setType(!TYPE);info(typeLabel()+'.')}
+    else if(c===9)await textSpeedMenu();
     else if(c===10)questLog();
     else if(await confirmQ('Вийти? Незбережений прогрес (окрім автозбереження) буде втрачено'))throw new Quit();
   }
@@ -1247,7 +1264,7 @@ async function main(){
     try{
       if(c===0){const p=await createCharacter();G={player:p,mission:0,step:0,flags:{...DEFAULT_FLAGS},finished:false,sparsLeft:2};await howToPlay();await play()}
       else if(c===2)setCompact(!COMPACT);
-      else if(c===3)setType(!TYPE);
+      else if(c===3)await textSpeedMenu();
       else if(await loadMenu())await play();
     }catch(e){if(!(e instanceof Quit)){console.error(e);bad('Помилка: '+e.message);await pause()}}
   }
